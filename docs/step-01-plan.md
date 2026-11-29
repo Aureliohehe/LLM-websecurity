@@ -1,6 +1,6 @@
 # 第一步：跑通静态代码检测
 
-对应架构图中的代码输入、预处理和静态分析引擎，为后续 SAST、LLM、Hybrid 对照实验建立共同的输入范围和告警格式。第一步交付一个本地 CLI，能扫描受控的 Flask 示例目录，并输出可定位到源码的 JSON 报告。[设计草案](design.md) · [系统架构图](image/design/download.svg) · [项目总规划](project-plan.md)
+对应架构图中的代码输入、预处理和静态分析引擎，为后续 SAST、LLM、Hybrid 对照实验建立共同的输入范围和告警格式。第一步交付一个本地 CLI，能扫描受控的 Flask 示例目录，并输出可定位到源码的 JSON 报告。[设计草案](design.md) · [系统架构图](../image/design/download.svg) · [项目总规划](project-plan.md)
 
 ## 实现顺序
 

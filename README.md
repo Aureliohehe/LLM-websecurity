@@ -40,4 +40,4 @@ uv pip sync requirement.txt
 .venv/bin/python -m pytest -q
 ```
 
-[样本标注](fixtures/hardcoded-credential/manifest.json) · [第一步实施计划](step-01-plan.md) · [项目总规划](project-plan.md)
+[样本标注](fixtures/hardcoded-credential/manifest.json) · [设计草案](docs/design.md) · [项目总规划](docs/project-plan.md) · [第一步实施计划](docs/step-01-plan.md)
