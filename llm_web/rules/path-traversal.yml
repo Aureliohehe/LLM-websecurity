@@ -1,0 +1,8 @@
+rules:
+  - id: flask-untrusted-file-path
+    languages: [python]
+    severity: WARNING
+    message: 文件响应使用查询参数直接构造的路径，检查目录范围约束。
+    metadata:
+      cwe_id: CWE-22
+    pattern: flask.send_file(pathlib.Path(flask.request.args.get(...)))

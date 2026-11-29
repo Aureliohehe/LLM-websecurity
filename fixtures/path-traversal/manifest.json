@@ -1,0 +1,24 @@
+[
+  {
+    "sample_id": "path-traversal-positive",
+    "project_id": "flask-report-review",
+    "source": "course-authored fixture",
+    "directory": "positive",
+    "file_sha256": {"app.py": "92d4b252a99acaf9a14ec67e63b35fec6879c6cc6b5c053b132dd08392e1f4df"},
+    "split": "development",
+    "cwe_id": "CWE-22",
+    "has_defect": true,
+    "location": {"path": "app.py", "start_line": 11, "end_line": 11}
+  },
+  {
+    "sample_id": "path-traversal-negative",
+    "project_id": "flask-report-review",
+    "source": "course-authored fixture",
+    "directory": "negative",
+    "file_sha256": {"app.py": "d1d6f4c561239e6598e9274d7d9cd0a3396952b69707882785e624efd86ed63e"},
+    "split": "development",
+    "cwe_id": "CWE-22",
+    "has_defect": false,
+    "location": null
+  }
+]

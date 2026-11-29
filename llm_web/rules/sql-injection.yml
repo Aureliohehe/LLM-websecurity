@@ -1,0 +1,13 @@
+rules:
+  - id: python-sql-string-interpolation
+    languages: [python]
+    severity: WARNING
+    message: SQL 执行接口接收通过插值构成的语句，检查参数绑定。
+    metadata:
+      cwe_id: CWE-89
+    patterns:
+      - pattern: $CURSOR.execute(f"...{$VALUE}...")
+      - pattern: $CURSOR.execute($QUERY)
+      - metavariable-regex:
+          metavariable: $QUERY
+          regex: '(?i)^f["'']\s*(?:select|insert|update|delete)\b'

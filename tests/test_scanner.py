@@ -9,13 +9,19 @@ from llm_web import scanner
 from llm_web.__main__ import main
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "hardcoded-credential"
-SAMPLES = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
+SAMPLES = [
+    (manifest.parent, sample)
+    for manifest in sorted(FIXTURES.parent.glob("*/manifest.json"))
+    for sample in json.loads(manifest.read_text(encoding="utf-8"))
+]
 PLACEHOLDER = "course-fixture-placeholder"
 
 
-@pytest.mark.parametrize("sample", SAMPLES, ids=[sample["sample_id"] for sample in SAMPLES])
-def test_scan_fixture_from_cli(sample):
-    command = [sys.executable, "-m", "llm_web", "scan", str(FIXTURES / sample["directory"])]
+@pytest.mark.parametrize(
+    ("fixture", "sample"), SAMPLES, ids=[sample["sample_id"] for _, sample in SAMPLES]
+)
+def test_scan_fixture_from_cli(fixture, sample):
+    command = [sys.executable, "-m", "llm_web", "scan", str(fixture / sample["directory"])]
     result = subprocess.run(command, capture_output=True, text=True, check=True)
     report = json.loads(result.stdout)
 
@@ -27,7 +33,8 @@ def test_scan_fixture_from_cli(sample):
         (finding,) = report["findings"]
         assert finding["cwe_id"] == sample["cwe_id"]
         assert finding["source"] == "semgrep"
-        assert finding["rule_id"] == "python-hardcoded-credential"
+        if sample["cwe_id"] == "CWE-798":
+            assert finding["rule_id"] == "python-hardcoded-credential"
         assert {key: finding[key] for key in sample["location"]} == sample["location"]
     else:
         assert report["findings"] == []
@@ -53,6 +60,11 @@ def test_scan_scope_and_stable_order(tmp_path):
     paths = ["a.py", "inside folder/b file.py"]
     assert report["scanned_files"] == paths
     assert [finding["path"] for finding in report["findings"]] == paths
+
+
+def test_non_sql_execute_call_is_not_reported(tmp_path):
+    (tmp_path / "app.py").write_text('runner.execute(f"process {job}")\n', encoding="utf-8")
+    assert scanner.scan_project(tmp_path)["findings"] == []
 
 
 @pytest.mark.parametrize(

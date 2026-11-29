@@ -1,6 +1,6 @@
 # Web 源码安全检测
 
-当前版本提供本地 Python 源码目录扫描。内置一条 CWE-798 规则，识别常见凭据变量直接赋值为简单非空字符串的情况。使用本地规则，关闭 Semgrep 遥测及版本检查。扫描超时为 60 秒。
+默认模式使用本地 Semgrep 规则扫描 Python 源码，覆盖三种代表性代码形态，分别对应硬编码凭据（CWE-798）、SQL 注入（CWE-89）和路径遍历（CWE-22）。Semgrep 遥测和版本检查关闭，扫描超时为 60 秒。
 
 ## 安装和运行
 
@@ -34,10 +34,56 @@ uv pip sync requirement.txt
 
 扫描成功时退出码为 `0`。将目录替换为 `fixtures/hardcoded-credential/negative` 可得到空的 `findings`。输入无效、扫描不完整或 Semgrep 执行失败时，命令返回非零退出码并向标准错误输出说明。
 
+## 模型检测与批量评估
+
+`scan` 支持 `--mode sast|llm|hybrid`。默认使用 `sast`。`llm` 只运行模型审查，`hybrid` 将静态告警作为模型上下文，并在报告中用 `sources` 标识两路均命中的告警。模型模式会将已登记且内容校验通过的课程样例发到你配置的服务。虚构凭据原值在发送前会替换为占位符。
+
+环境中已有 `DEEPSEEK_API_KEY` 时，可直接在 `llm` 和 `hybrid` 模式使用 DeepSeek。默认调用官方 `https://api.deepseek.com` 的 `deepseek-flash`，启用 JSON 输出并关闭思考模式。可通过 `LLM_WEB_MODEL` 覆盖模型名称。 [DeepSeek API 文档](https://api-docs.deepseek.com/) · [JSON 输出](https://api-docs.deepseek.com/guides/json_mode/)
+
+若使用 vLLM 等其他兼容 Chat Completions 的服务，请配置下列三个变量。API 基础地址应包含服务要求的版本路径，例如 `/v1`。
+
+| 环境变量 | 用途 |
+| --- | --- |
+| `LLM_WEB_API_BASE` | 模型服务的 HTTPS 基础地址。本地回环服务可使用 HTTP。 |
+| `LLM_WEB_MODEL` | 服务端的模型标识。 |
+| `LLM_WEB_API_KEY` | 显式配置的服务所用的 API 密钥。若显式指定 DeepSeek 官方地址，此变量优先于 `DEEPSEEK_API_KEY`。 |
+
+```bash
+.venv/bin/python -m llm_web scan fixtures/hardcoded-credential/negative --mode llm
+.venv/bin/python -m llm_web scan fixtures/hardcoded-credential/positive --mode hybrid
+.venv/bin/python -m llm_web evaluate --mode sast
+.venv/bin/python -m llm_web evaluate --mode all
+```
+
+`evaluate` 使用仓库内六个开发样本和人工标注。`--mode all` 会运行三组；只需本地扫描时选用 `--mode sast`。批量输出包含 TP、FP、TN、FN、失败数，以及每次运行的告警、检测耗时和可用的 Token 统计。任一运行失败时，批量入口仍输出报告，并以退出码 `1` 提示。正式效果比较使用后续冻结的评估集。
+
+## 生成并验证候选补丁
+
+先构建本地验证镜像，再扫描已登记的课程样例。`--finding-index` 从 `0` 开始，指向扫描报告中的一条告警。修复复用上文的模型配置。
+
+```bash
+docker build -f repair_validation/Dockerfile -t llm-web-repair:local .
+.venv/bin/python -m llm_web scan fixtures/hardcoded-credential/positive --mode hybrid > scan.json
+.venv/bin/python -m llm_web repair fixtures/hardcoded-credential/positive \
+  --report scan.json --finding-index 0 --output-dir repair-example
+```
+
+若在 WSL 中通过 Windows 的 `docker.exe` 连接 Docker Desktop，可从标准输入传入构建上下文。
+
+```bash
+tar -cf - requirement.txt llm_web/__init__.py llm_web/scanner.py llm_web/rules \
+  repair_validation/Dockerfile repair_validation/runner.py repair_validation/checks.py \
+  | docker.exe build -f repair_validation/Dockerfile -t llm-web-repair:local -
+```
+
+Docker Hub 限流时，可在构建命令中加入 `--build-arg PYTHON_IMAGE=public.ecr.aws/docker/library/python:3.12-slim-bookworm`。 [Docker 官方 Python 镜像](https://gallery.ecr.aws/docker/library/python)
+
+命令在新建的输出目录保存 `repair.json` 和已生成的 `candidate.patch`。容器检查业务基线、补丁应用、Python 语法、Semgrep 复检、业务回归及防护断言。候选通过全部检查后以 `pending_review` 返回，退出码为 `0`。其它状态返回 `1`，报告记录停止阶段和每次尝试。原样本目录用于读取已审核快照。 [第三步实施计划](docs/step-03-plan.md)
+
 ## 测试
 
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-[样本标注](fixtures/hardcoded-credential/manifest.json) · [设计草案](docs/design.md) · [项目总规划](docs/project-plan.md) · [第一步实施计划](docs/step-01-plan.md)
+[样本标注](fixtures/hardcoded-credential/manifest.json) · [设计草案](docs/design.md) · [项目总规划](docs/project-plan.md) · [第一步实施计划](docs/step-01-plan.md) · [第二步实施计划](docs/step-02-plan.md)

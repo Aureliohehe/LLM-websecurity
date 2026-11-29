@@ -1,0 +1,11 @@
+**
+!requirement.txt
+!llm_web/
+!llm_web/__init__.py
+!llm_web/scanner.py
+!llm_web/rules/
+!llm_web/rules/*.yml
+!repair_validation/
+!repair_validation/Dockerfile
+!repair_validation/runner.py
+!repair_validation/checks.py

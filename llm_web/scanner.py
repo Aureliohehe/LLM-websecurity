@@ -3,9 +3,9 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
-RULE_PATH = Path(__file__).resolve().parent / "rules" / "hardcoded-credential.yml"
+RULE_PATH = Path(__file__).resolve().parent / "rules"
 SCAN_TIMEOUT_SECONDS = 60
 IGNORED_DIRECTORIES = {
     ".git",
@@ -33,6 +33,7 @@ class Finding(TypedDict):
     source: str
     rule_id: str
     message: str
+    sources: NotRequired[list[str]]
 
 
 class ScanReport(TypedDict):
@@ -136,8 +137,8 @@ def _parse_findings(raw_report: str, targets: list[str]) -> list[Finding]:
         raise ScanError("Semgrep 返回了无效的 JSON 报告。") from error
 
 
-def scan_project(project: Path) -> ScanReport:
-    """Scan the regular Python files in a local project directory."""
+def prepare_project(project: Path) -> tuple[Path, list[str]]:
+    """Resolve the project and list the regular Python files to review."""
     try:
         if project.is_symlink() or not project.is_dir():
             raise ScanError("请选择有效的项目目录。")
@@ -148,5 +149,15 @@ def scan_project(project: Path) -> ScanReport:
     if not targets:
         raise ScanError("目录中没有可扫描的 Python 文件。")
 
-    findings = _parse_findings(_run_semgrep(root, targets), targets)
+    return root, targets
+
+
+def scan_static(root: Path, targets: list[str]) -> list[Finding]:
+    return _parse_findings(_run_semgrep(root, targets), targets)
+
+
+def scan_project(project: Path) -> ScanReport:
+    """Scan the regular Python files in a local project directory."""
+    root, targets = prepare_project(project)
+    findings = scan_static(root, targets)
     return ScanReport(schema_version=1, scanned_files=targets, findings=findings)
