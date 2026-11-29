@@ -1,0 +1,22 @@
+[
+  {
+    "sample_id": "hardcoded-credential-positive",
+    "project_id": "flask-health",
+    "source": "course-authored fixture",
+    "directory": "positive",
+    "split": "development",
+    "cwe_id": "CWE-798",
+    "has_defect": true,
+    "location": {"path": "app.py", "start_line": 4, "end_line": 4}
+  },
+  {
+    "sample_id": "hardcoded-credential-negative",
+    "project_id": "flask-health",
+    "source": "course-authored fixture",
+    "directory": "negative",
+    "split": "development",
+    "cwe_id": "CWE-798",
+    "has_defect": false,
+    "location": null
+  }
+]
