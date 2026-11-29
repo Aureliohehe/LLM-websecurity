@@ -39,6 +39,9 @@ dist/
 *.xdv
 *.log
 
+# Local course reference
+/课程实践报告模板及评分标准（2026秋）.docx
+
 # Operating system metadata
 .DS_Store
 Thumbs.db
