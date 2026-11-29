@@ -32,9 +32,8 @@ class RepairResult:
     patch: str | None = None
 
 
-def _finding(report_path: Path, index: int, sources: dict[str, str], supported_cwe: str) -> dict:
+def _finding(report: dict | None, index: int, sources: dict[str, str], supported_cwe: str) -> dict:
     try:
-        report = json.loads(report_path.read_text(encoding="utf-8"))
         findings = report["findings"]
         if (
             type(report["schema_version"]) is not int
@@ -60,7 +59,7 @@ def _finding(report_path: Path, index: int, sources: dict[str, str], supported_c
         if source == "semgrep" and item.get("sources") == ["semgrep", "llm"]:
             finding["sources"] = ["semgrep", "llm"]
         return finding
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (ValueError, KeyError, TypeError) as error:
         raise ScanError("报告与样本不匹配，或选中的告警超出修复范围。") from error
 
 
@@ -108,11 +107,26 @@ def repair(
     client: httpx.Client,
     validate: Validator = verify_in_docker,
 ) -> RepairResult:
+    try:
+        scan_report = json.loads(report_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        scan_report = None
+    return repair_from_report(project, scan_report, index, client=client, validate=validate)
+
+
+def repair_from_report(
+    project: Path,
+    scan_report: dict | None,
+    index: int,
+    *,
+    client: httpx.Client,
+    validate: Validator = verify_in_docker,
+) -> RepairResult:
     report: dict = {"schema_version": 1, "status": "failed", "prompt_version": PROMPT_VERSION, "attempts": []}
     try:
         root, targets = scanner.prepare_project(project)
         sample, snapshot = model.approved_snapshot(root, targets)
-        finding = _finding(report_path, index, snapshot, sample.cwe_id)
+        finding = _finding(scan_report, index, snapshot, sample.cwe_id)
     except ScanError as error:
         return RepairResult({**report, "stage": "input", "error": str(error)})
 

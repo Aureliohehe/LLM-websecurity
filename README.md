@@ -80,6 +80,20 @@ Docker Hub 限流时，可在构建命令中加入 `--build-arg PYTHON_IMAGE=pub
 
 命令在新建的输出目录保存 `repair.json` 和已生成的 `candidate.patch`。容器检查业务基线、补丁应用、Python 语法、Semgrep 复检、业务回归及防护断言。候选通过全部检查后以 `pending_review` 返回，退出码为 `0`。其它状态返回 `1`，报告记录停止阶段和每次尝试。原样本目录用于读取已审核快照。 [第三步实施计划](docs/step-03-plan.md)
 
+## 启动本地 Web 工作台
+
+安装 Python 依赖后，使用 Node.js 22.12 或更新的 LTS 版本构建前端，从仓库根目录启动一个 Uvicorn 实例。 [Vite 环境要求](https://vite.dev/guide/)
+
+```bash
+npm --prefix frontend ci
+npm --prefix frontend run build
+.venv/bin/uvicorn llm_web.web:app --host 127.0.0.1 --port 8000
+```
+
+打开 `http://127.0.0.1:8000`。选择课程样本和扫描模式，提交扫描并选中告警。静态扫描可直接运行。模型审查和补丁生成使用 `DEEPSEEK_API_KEY` 或兼容服务配置，补丁验证需要上文构建的 Docker 镜像。候选通过验证后可在界面批准或拒绝，批准后可以下载补丁。
+
+SQLite 默认写入仓库根目录的 `llm-web.sqlite3`，可通过 `LLM_WEB_DB` 指定路径。任务历史、报告和审核结果会在重启后保留。开发界面时可在 API 运行期间执行 `npm --prefix frontend run dev`，Vite 会将 `/api` 请求代理到本机的 `8000` 端口。 [第四步实施计划](docs/step-04-plan.md)
+
 ## 测试
 
 ```bash
