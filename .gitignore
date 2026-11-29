@@ -1,0 +1,44 @@
+# Python environment, caches, and test reports
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+/.aws/
+
+# Local SQLite data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3-shm
+*.sqlite3-wal
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+
+# LaTeX output and temporary files
+/course-practice-report.pdf
+/course-practice-report.out
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.xdv
+*.log
+
+# Operating system metadata
+.DS_Store
+Thumbs.db

@@ -1,0 +1,256 @@
+% !TeX program = xelatex
+% 编译：xelatex course-practice-report.tex（运行两遍以更新图表和文献编号）。
+\documentclass[UTF8,a4paper,zihao=5,fontset=fandol]{ctexart}
+
+\usepackage[top=2.54cm,bottom=2.54cm,left=3.17cm,right=3.17cm]{geometry}
+\usepackage{array,tabularx,multirow,graphicx}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+% 优先使用 Word 要求的字体。缺少相应字体时，使用 TeX Live 自带替代字体。
+\IfFontExistsTF{SimSun}{
+  \setCJKmainfont[AutoFakeBold,AutoFakeSlant]{SimSun}
+  \setCJKfamilyfont{zhsong}[AutoFakeBold,AutoFakeSlant]{SimSun}
+}{}
+\IfFontExistsTF{SimHei}{\setCJKfamilyfont{zhhei}[AutoFakeBold]{SimHei}}{}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}}
+
+\setlength{\parindent}{2\ccwd}
+\setlength{\parskip}{0pt}
+\ctexset{
+  section = {
+    name = {,、}, number = \chinese{section}, aftername = {},
+    format = \heiti\zihao{-4}\raggedright,
+    indent = 0pt, beforeskip = .5\baselineskip, afterskip = .5\baselineskip,
+    afterindent = true
+  },
+  subsection = {
+    name = {（,）}, number = \chinese{subsection}, aftername = {},
+    format = \heiti\zihao{5}\raggedright,
+    indent = 0pt, beforeskip = .5\baselineskip, afterskip = .25\baselineskip,
+    afterindent = true
+  },
+  subsubsection = {
+    name = {,．}, number = \arabic{subsubsection}, aftername = {},
+    format = \songti\zihao{5}\raggedright,
+    indent = 2\ccwd, beforeskip = .25\baselineskip, afterskip = .25\baselineskip,
+    afterindent = true
+  }
+}
+
+% 修改以下封面信息。按需将 \showrubrictrue 改为 \showrubricfalse 以隐藏评分页。
+\newcommand{\reporttitle}{题目}
+\newcommand{\studentname}{}
+\newcommand{\studentid}{}
+\newcommand{\coursename}{网络空间安全技术}
+\newcommand{\instructor}{}
+\newcommand{\reportdate}{二〇二六年 XX月 XX日}
+\newif\ifshowrubric
+\showrubrictrue
+
+\newcommand{\covervalue}[1]{\underline{\makebox[7.5cm][c]{\strut #1}}}
+\newcommand{\figureplaceholder}[1]{%
+  \fbox{\parbox[c][2.8cm][c]{.82\linewidth}{\centering #1}}%
+}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  {\heiti\zihao{0} 四\quad 川\quad 大\quad 学\par}
+  \vspace{0.7cm}
+  {\heiti\zihao{0} 网络空间安全学院\par}
+  \vspace{1.4cm}
+  {\heiti\zihao{-2}\reporttitle\par}
+  \vfill
+  {\songti\zihao{3}
+  \renewcommand{\arraystretch}{1.8}
+  \begin{tabular}{@{}l@{\quad}l@{}}
+    姓\hspace{2\ccwd}名： & \covervalue{\studentname} \\
+    学\hspace{2\ccwd}号： & \covervalue{\studentid} \\
+    课程名称： & \covervalue{\coursename} \\
+    任课教师： & \covervalue{\instructor}
+  \end{tabular}\par}
+  \vfill
+  {\songti\zihao{3}\reportdate\par}
+  \vspace*{1.4cm}
+\end{titlepage}
+
+\ifshowrubric
+  \thispagestyle{empty}
+  \begin{center}
+    {\heiti\zihao{2}《\coursename》\par}
+    \vspace{0.35cm}
+    {\heiti\zihao{2} 课程实践报告撰写评分标准\par}
+  \end{center}
+  \vspace{0.65cm}
+  \begingroup
+  \centering
+  \songti\zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.32}
+  \renewcommand{\tabularxcolumn}[1]{m{#1}}
+  \begin{tabularx}{\textwidth}{|C{2.15cm}|C{2.28cm}|X|C{1cm}|}
+    \hline
+    \textbf{一级大纲} & \textbf{关键点} & \multicolumn{1}{c|}{\textbf{评价要素}} & \textbf{评分} \\
+    \hline
+    \multirow{2}{=}{\centering 引言与背景\\（10分）}
+      & 问题描述\newline（6分） & 是否准确描述了Web代码漏洞的安全背景，以及利用LLM进行Web代码漏洞智能检测与修复的必要性。 & \\
+    \cline{2-4}
+      & 目标明确\newline（4分） & 报告是否清晰阐述了实践的目的及预期结果。 & \\
+    \hline
+    \multirow{3}{=}{\centering 设计与实现\\（30分）}
+      & 系统设计\newline（15分） & 是否详细描述了漏洞智能检测与修复系统的设计方案，包括系统架构图、功能流程图等。 & \\
+    \cline{2-4}
+      & 技术选型\newline（5分） & 是否清楚解释了所选技术、框架或工具的原因。 & \\
+    \cline{2-4}
+      & 实现过程\newline（10分） & 是否全面描述了系统的实现过程，涵盖漏洞检测、修复代码生成、修复结果验证等各模块，是否按要求提交完整、可运行的系统源代码及必要的配置文件。 & \\
+    \hline
+    安全性分析\newline（15分） & -- & 是否深入阐述了系统所使用的检测机制的安全性优势。 & \\
+    \hline
+    \multirow{2}{=}{\centering 实验与测试\\（20分）}
+      & 测试方案\newline（10分） & 是否提供了详细的测试方案。 & \\
+    \cline{2-4}
+      & 结果分析\newline（10分） & 是否展示了系统对不同类型Web代码漏洞的检测准确性与修复有效性，并对漏洞检测结果、修复结果及系统整体性能进行了充分的分析。 & \\
+    \hline
+    \multirow{2}{=}{\centering 总结与展望\\（10分）}
+      & 总结\newline（5分） & 对实践过程中的发现与收获进行了总结。 & \\
+    \cline{2-4}
+      & 改进与展望\newline（5分） & 是否对未来的改进提出了合理的建议，并对系统的发展方向进行了展望。 & \\
+    \hline
+    \multirow{2}{=}{\centering 文档规范性\\（15分）}
+      & 写作能力\newline（5分） & 报告是否结构清晰、逻辑严谨。语言是否流畅、专业，是否符合软件工程的详细设计报告要求。 & \\
+    \cline{2-4}
+      & 学术不端检测\newline（10分） & 报告提交前需先进行学术不端检测，检测报告同实践报告一并提交，且查重需低于15\%。 & \\
+    \hline
+    \multicolumn{3}{|c|}{总\quad 分} & \\
+    \hline
+  \end{tabularx}\par
+  \endgroup
+  \clearpage
+\fi
+
+\pagenumbering{arabic}
+\pagestyle{plain}
+\songti\zihao{5}
+
+% 将方括号内的填写提示替换为报告内容。
+\section{引言与背景}
+
+\subsection{问题描述}
+［介绍 Web 代码的安全背景、实践所针对的问题，以及使用大语言模型辅助检测与修复的必要性。引用示例\cite{sample-zh,sample-en}。］
+
+\subsection{实践目标与预期结果}
+［说明实践目标、系统的输入与输出、功能范围和预期成果。］
+
+\section{设计与实现}
+
+\subsection{系统设计}
+
+\subsubsection{系统架构}
+［说明系统的模块划分、模块职责和接口，结合图~\ref{fig:architecture} 说明模块之间的关系。］
+
+\begin{figure}[htbp]
+  \centering
+  % 用下列命令替换占位框，并填入真实的图片路径。
+  % \includegraphics[width=.85\linewidth]{architecture.pdf}
+  \figureplaceholder{在此插入系统架构图}
+  \caption{系统架构图}
+  \label{fig:architecture}
+\end{figure}
+
+\subsubsection{功能流程}
+［结合图~\ref{fig:workflow} 说明从代码输入到生成检测报告、修复建议和验证结果的流程。］
+
+\begin{figure}[htbp]
+  \centering
+  % \includegraphics[width=.85\linewidth]{workflow.pdf}
+  \figureplaceholder{在此插入功能流程图}
+  \caption{功能流程图}
+  \label{fig:workflow}
+\end{figure}
+
+\subsection{技术选型}
+［列出实际使用的语言、框架、模型和工具，说明各项技术的用途和选择依据。］
+
+\subsection{实现过程}
+
+\subsubsection{漏洞检测}
+［说明本模块如何接收待审查代码、记录检测结果，以及输出哪些字段。］
+
+\subsubsection{修复代码生成}
+［说明本模块如何接收检测结果、生成并记录修复建议。］
+
+\subsubsection{修复结果验证}
+［说明修复后的代码如何接受回归测试与人工复核，以及如何记录验证结论。］
+
+\subsubsection{源代码与配置}
+［列出源码目录、依赖与版本、配置文件和运行入口。提交完整、可运行的源代码及必要的配置文件。］
+
+\section{安全性分析}
+
+\subsection{检测机制的安全性}
+［说明检测机制的优势、适用范围与局限，并结合实际观察分析误报和漏报。］
+
+\section{实验与测试}
+
+\subsection{测试方案}
+［记录测试环境、样本来源、样本划分、执行流程和评价指标。说明检测准确率、修复通过率和运行耗时的统计口径。］
+
+\subsection{测试结果与分析}
+［将表~\ref{tab:results} 中的占位内容替换为实测结果。分析不同类型样本的检测准确性、修复有效性和系统整体性能。］
+
+\begin{table}[htbp]
+  \centering
+  \caption{检测与修复结果}
+  \label{tab:results}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}X|c|c|c|c|}
+    \hline
+    漏洞类型 & 样本数 & 检测准确率 & 修复通过率 & 平均耗时 \\
+    \hline
+    ［填写类型］ & — & — & — & — \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\section{总结与展望}
+
+\subsection{实践总结}
+［概括完成的工作、主要结果和实践收获。］
+
+\subsection{改进与展望}
+［结合实验结果提出具体的改进方向和后续验证计划。］
+
+% 将示例条目替换为实际引用的文献，并按首次引用顺序排列。
+% 作者不超过三位时全部列出，多于三位时列前三位，后加“等”或“et al”。
+% 英文作者姓在前且写全，名在后且用首字母缩写。日期写作 20XX-XX-XX。
+% 优先使用权威的一手文献，尽量少用网络文献。
+% 著作：著者．书名[M]．译者．出版地：出版单位，出版年．
+% 期刊：作者．题名[J]．刊名．年，卷（期）：引文页码范围．
+% 会议论文：作者．题名[C]//编者．文集名．出版地：出版单位，出版年：引文页码范围．
+% 论文集：编者．文集名[C]．出版地：出版单位，出版年．
+% 学位论文：作者．题名（Doctoral dissertation/Master’s thesis）[D]．所在城市：保存单位，年份．
+% 科技报告：作者．题名[R]．报告地：责任单位，年份．
+% 技术标准：标准起草者．标准代号 标准顺序号—发布年 标准名称[S]．出版地：出版单位，出版年：引文页码．
+% 报纸：作者．题名[N]．报纸名，年-月-日（版次）．
+% 在线著作：作者．题名[M/OL]．出版地：出版者，出版年：引文页码[引用日期]．\url{网址}．
+% 在线期刊：作者．题名[J/OL]．刊名．年，卷（期）：引文页码范围[引用日期]．\url{网址}．
+% 在线报纸：作者．题名[N/OL]．报纸名，年-月-日（版次）[引用日期]．Available from: \url{网址}．
+% 在线报告：作者．题名[R/OL]．地名：责任单位，年份（发布或更新日期）[引用日期]．\url{网址}．
+% 网络公告：作者．题名[EB/OL]．（发布日期）[引用日期]．\url{网址}．
+
+\begingroup
+\renewcommand{\refname}{参考文献}
+\songti\zihao{-5}
+\begin{thebibliography}{99}
+  \bibitem{sample-zh} ［中文作者］．［题名］[J]．［刊名］．［年］，［卷］（［期］）：［页码］．
+  \bibitem{sample-en} [Surname I]. [Book title][M]. [Place]: [Publisher], [Year].
+\end{thebibliography}
+\endgroup
+
+% 提交前进行学术不端检测。查重率须低于 15%，检测报告随实践报告一并提交。
+\end{document}
