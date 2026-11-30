@@ -10,10 +10,14 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.datastructures import UploadFile
+from starlette.formparsers import MultiPartException, MultiPartParser
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .jobs import JobError, JobStore, JobWorker
 from .samples import development_samples
+from .scanner import ScanError
+from .uploads import MAX_SOURCE_BYTES, MAX_UPLOAD_BYTES, upload_filename
 from .verification import Validator, verify_in_docker
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +53,8 @@ def _public_job(row) -> dict:
         "error",
     )
     result = {name: row[name] for name in fields}
+    if "upload_name" in row.keys() and row["upload_name"] is not None:
+        result["upload_name"] = row["upload_name"]
     if row["parent_id"] is not None:
         result.update(
             task_id=row["parent_id"],
@@ -129,6 +135,68 @@ def create_app(
         if body.sample_id not in app.state.worker.samples:
             raise JobError(404, "课程样本不存在。")
         row = store.create_scan(body.sample_id, body.mode)
+        app.state.worker.changed.set()
+        return _public_job(row)
+
+    @app.post(
+        "/api/tasks/upload",
+        status_code=202,
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "multipart/form-data": {
+                        "schema": {
+                            "type": "object",
+                            "required": ["file"],
+                            "properties": {"file": {"type": "string", "format": "binary"}},
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def upload_task(request: Request):
+        media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
+        if media_type != "multipart/form-data":
+            raise JobError(415, "请使用 multipart/form-data 上传文件。")
+
+        async def limited_stream():
+            size = 0
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > MAX_UPLOAD_BYTES + 64 * 1024:
+                    raise JobError(413, "上传文件不能超过 10 MiB。")
+                yield chunk
+
+        try:
+            form = await MultiPartParser(
+                request.headers, limited_stream(), max_files=1, max_fields=0
+            ).parse()
+        except MultiPartException as error:
+            raise JobError(400, "请在 file 字段上传一个文件。") from error
+        try:
+            file = form.get("file")
+            if not isinstance(file, UploadFile) or not file.filename:
+                raise JobError(400, "请在 file 字段上传一个文件。")
+            try:
+                filename = upload_filename(file.filename)
+            except ScanError as error:
+                raise JobError(400, str(error)) from error
+            is_source = filename.endswith(".py")
+            limit = MAX_SOURCE_BYTES if is_source else MAX_UPLOAD_BYTES
+            if file.size is not None and file.size > limit:
+                message = (
+                    "单个 Python 文件不能超过 1 MB。" if is_source else "上传文件不能超过 10 MiB。"
+                )
+                raise JobError(413, message)
+            payload = await file.read()
+            if not payload:
+                raise JobError(400, "上传文件为空。")
+        finally:
+            await form.close()
+
+        row = await asyncio.to_thread(store.create_upload, filename, payload)
         app.state.worker.changed.set()
         return _public_job(row)
 

@@ -3,15 +3,17 @@ import logging
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from uuid import uuid4
 
 import httpx
 
 from . import model, scanner
-from .detection import DetectionError, detect
+from .detection import Detection, DetectionError, detect
 from .repair import repair_from_report
 from .samples import Sample
+from .uploads import unpack_upload
 from .verification import Validator, verify_in_docker
 
 LOGGER = logging.getLogger(__name__)
@@ -39,6 +41,11 @@ CREATE INDEX IF NOT EXISTS jobs_parent ON jobs(parent_id);
 CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status);
 CREATE UNIQUE INDEX IF NOT EXISTS active_repairs ON jobs(parent_id, finding_id)
 WHERE parent_id IS NOT NULL AND status IN ('queued', 'running');
+CREATE TABLE IF NOT EXISTS uploads (
+    job_id TEXT PRIMARY KEY REFERENCES jobs(id),
+    filename TEXT NOT NULL,
+    payload BLOB
+);
 """
 NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
 
@@ -69,12 +76,19 @@ class JobStore:
                 f"UPDATE jobs SET status = 'failed', stage = 'interrupted', "
                 f"error = '服务重启中断了任务，可以重新发起。', finished_at = {NOW} WHERE status = 'running'"
             )
+            connection.execute("""
+                UPDATE uploads SET payload = NULL WHERE payload IS NOT NULL AND job_id IN (
+                    SELECT id FROM jobs WHERE status = 'failed'
+                )
+            """)
 
     @staticmethod
     def _get(connection: sqlite3.Connection, job_id: str, *, repair: bool) -> sqlite3.Row:
         condition = "IS NOT NULL" if repair else "IS NULL"
         row = connection.execute(
-            f"SELECT * FROM jobs WHERE id = ? AND parent_id {condition}", (job_id,)
+            f"SELECT j.*, u.filename AS upload_name FROM jobs j "
+            f"LEFT JOIN uploads u ON u.job_id = j.id WHERE j.id = ? AND j.parent_id {condition}",
+            (job_id,),
         ).fetchone()
         if row is None:
             raise JobError(404, "任务不存在。")
@@ -88,12 +102,14 @@ class JobStore:
         with self.connect() as connection:
             return connection.execute("""
                 SELECT s.id, s.sample_id, s.mode, s.status, s.created_at, s.started_at, s.finished_at,
-                       s.stage, s.error, COALESCE(json_array_length(s.report, '$.findings'), 0) AS finding_count,
+                       s.stage, s.error, u.filename AS upload_name,
+                       COALESCE(json_array_length(s.report, '$.findings'), 0) AS finding_count,
                        (SELECT count(*) FROM jobs r WHERE r.parent_id = s.id
                         AND r.status = 'succeeded' AND r.review IS NULL) AS pending_reviews,
                        EXISTS (SELECT 1 FROM jobs r WHERE r.parent_id = s.id
                                AND r.status IN ('queued', 'running')) AS active_repairs
-                FROM jobs s WHERE s.parent_id IS NULL ORDER BY s.rowid DESC
+                FROM jobs s LEFT JOIN uploads u ON u.job_id = s.id
+                WHERE s.parent_id IS NULL ORDER BY s.rowid DESC
             """).fetchall()
 
     def scan_detail(self, job_id: str) -> tuple[sqlite3.Row, list[sqlite3.Row]]:
@@ -112,6 +128,27 @@ class JobStore:
                 (uuid4().hex, sample_id, mode),
             ).fetchone()
 
+    def create_upload(self, filename: str, payload: bytes) -> sqlite3.Row:
+        job_id = uuid4().hex
+        with self.connect() as connection:
+            connection.execute(
+                "INSERT INTO jobs (id, sample_id, mode) VALUES (?, '', 'sast')", (job_id,)
+            )
+            connection.execute(
+                "INSERT INTO uploads (job_id, filename, payload) VALUES (?, ?, ?)",
+                (job_id, filename, payload),
+            )
+            return self._get(connection, job_id, repair=False)
+
+    def upload_payload(self, job_id: str) -> bytes:
+        with self.connect() as connection:
+            row = connection.execute(
+                "SELECT payload FROM uploads WHERE job_id = ?", (job_id,)
+            ).fetchone()
+            if row is None or row["payload"] is None:
+                raise scanner.ScanError("找不到扫描任务的上传文件。")
+            return row["payload"]
+
     def create_repair(
         self, scan_id: str, finding_id: int, samples: dict[str, Sample]
     ) -> sqlite3.Row:
@@ -123,6 +160,8 @@ class JobStore:
             findings = json.loads(scan["report"])["findings"]
             if not 1 <= finding_id <= len(findings):
                 raise JobError(404, "扫描报告中没有这条告警。")
+            if scan["upload_name"] is not None:
+                raise JobError(409, "上传任务仅支持静态扫描。")
             sample = samples.get(scan["sample_id"])
             if sample is None or findings[finding_id - 1]["cwe_id"] != sample.cwe_id:
                 raise JobError(409, "这条告警超出当前样本的修复范围。")
@@ -156,7 +195,8 @@ class JobStore:
         with self.connect() as connection:
             return connection.execute(
                 f"UPDATE jobs SET status = 'running', started_at = {NOW} "
-                "WHERE id = (SELECT id FROM jobs WHERE status = 'queued' ORDER BY rowid LIMIT 1) RETURNING *"
+                "WHERE id = (SELECT id FROM jobs WHERE status = 'queued' ORDER BY rowid LIMIT 1) "
+                "RETURNING *, (SELECT filename FROM uploads WHERE job_id = jobs.id) AS upload_name"
             ).fetchone()
 
     def finish(
@@ -172,7 +212,7 @@ class JobStore:
         error: str | None = None,
     ) -> None:
         with self.connect() as connection:
-            connection.execute(
+            updated = connection.execute(
                 f"UPDATE jobs SET status = ?, report = ?, snapshot = ?, metadata = ?, patch = ?, stage = ?, "
                 f"error = ?, finished_at = {NOW} WHERE id = ? AND status = 'running'",
                 (
@@ -186,6 +226,8 @@ class JobStore:
                     job_id,
                 ),
             )
+            if updated.rowcount:
+                connection.execute("UPDATE uploads SET payload = NULL WHERE job_id = ?", (job_id,))
 
 
 def _encode(value: dict | None) -> str | None:
@@ -245,6 +287,15 @@ class JobWorker:
             )
 
     def _execute(self, job: sqlite3.Row, client: httpx.Client) -> None:
+        if job["upload_name"] is not None:
+            with TemporaryDirectory(prefix="llm-web-upload-") as directory:
+                project = Path(directory)
+                payload = self.store.upload_payload(job["id"])
+                snapshot = unpack_upload(project, job["upload_name"], payload)
+                result = detect(project, "sast")
+            self._finish_scan(job["id"], result, snapshot)
+            return
+
         sample = self.samples.get(job["sample_id"])
         if sample is None:
             raise scanner.ScanError("课程样本已从清单移除。")
@@ -255,17 +306,7 @@ class JobWorker:
 
         if job["parent_id"] is None:
             result = detect(root, job["mode"], client=client)
-            self.store.finish(
-                job["id"],
-                "succeeded",
-                report=result.report,
-                snapshot=registered.file_sha256,
-                metadata={
-                    "elapsed_ms": result.elapsed_ms,
-                    "model": result.model_name,
-                    "tokens": result.tokens,
-                },
-            )
+            self._finish_scan(job["id"], result, registered.file_sha256)
             return
 
         scan = self.store.get(job["parent_id"])
@@ -287,4 +328,17 @@ class JobWorker:
             patch=result.patch,
             stage=result.report.get("stage"),
             error=error,
+        )
+
+    def _finish_scan(self, job_id: str, result: Detection, snapshot: dict[str, str]) -> None:
+        self.store.finish(
+            job_id,
+            "succeeded",
+            report=result.report,
+            snapshot=snapshot,
+            metadata={
+                "elapsed_ms": result.elapsed_ms,
+                "model": result.model_name,
+                "tokens": result.tokens,
+            },
         )

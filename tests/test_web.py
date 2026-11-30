@@ -1,7 +1,10 @@
 import json
+from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 from threading import Event
 from time import monotonic, sleep
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import httpx
 import pytest
@@ -63,6 +66,82 @@ def _repair(client: TestClient, scan: dict):
     return client.post(
         f"/api/tasks/{scan['id']}/repairs", json={"finding_id": scan["findings"][0]["id"]}
     )
+
+
+def _zip(files: dict[str, bytes]) -> bytes:
+    buffer = BytesIO()
+    with ZipFile(buffer, "w", compression=ZIP_DEFLATED) as archive:
+        for name, content in files.items():
+            archive.writestr(name, content)
+    return buffer.getvalue()
+
+
+@pytest.mark.parametrize("archive", [False, True])
+def test_upload_scans_files_and_preserves_report(tmp_path, archive):
+    database = tmp_path / "jobs.sqlite3"
+    source = (FIXTURE_ROOT / "hardcoded-credential" / "positive" / "app.py").read_bytes()
+    if archive:
+        filename, path = "项目.zip", "project/app.py"
+        payload = _zip({path: source, "README.md": b"project", "project/venv/demo.py": source})
+    else:
+        filename, path, payload = "app.py", "app.py", source
+
+    def unexpected_model_request(request):
+        pytest.fail("Uploaded files must stay local")
+
+    app = create_app(database, transport=httpx.MockTransport(unexpected_model_request))
+    with TestClient(app, base_url="http://localhost") as client:
+        response = client.post("/api/tasks/upload", files={"file": (filename, payload)})
+        assert response.status_code == 202
+        created = response.json()
+        assert created["upload_name"] == filename and created["mode"] == "sast"
+        url = f"/api/tasks/{created['id']}"
+        scan = _wait(client, url)
+        assert scan["status"] == "succeeded", scan["error"]
+        assert scan["scanned_files"] == [path]
+        (finding,) = scan["findings"]
+        assert finding["path"] == path and not finding["repairable"]
+        assert _repair(client, scan).status_code == 409
+        assert client.get("/api/tasks").json()[0]["upload_name"] == filename
+
+    with TestClient(create_app(database), base_url="http://localhost") as client:
+        report = client.get(f"{url}/report").json()
+        assert report["task"]["upload_name"] == filename
+        assert report["snapshot_sha256"] == {path: sha256(source).hexdigest()}
+    with JobStore(database).connect() as connection:
+        assert connection.execute("SELECT payload FROM uploads").fetchone()["payload"] is None
+
+
+@pytest.mark.parametrize(
+    ("payload", "message"),
+    [
+        (b"invalid zip", "ZIP 文件损坏"),
+        (_zip({"README.md": b"docs"}), "没有可扫描的 Python 文件"),
+        (_zip({"../app.py": b"pass"}), "无效路径"),
+        (_zip({"app.py": b" " * 1_000_001}), "不能超过 1 MB"),
+    ],
+)
+def test_upload_reports_invalid_zip(tmp_path, payload, message):
+    with TestClient(create_app(tmp_path / "jobs.sqlite3"), base_url="http://localhost") as client:
+        response = client.post("/api/tasks/upload", files={"file": ("project.zip", payload)})
+        assert response.status_code == 202
+        scan = _wait(client, f"/api/tasks/{response.json()['id']}")
+        assert scan["status"] == "failed" and message in scan["error"]
+
+
+@pytest.mark.parametrize(
+    ("filename", "payload", "status"),
+    [
+        ("app.js", b"const x = 1", 400),
+        ("app.py", b"", 400),
+        ("app.py", b" " * 1_000_001, 413),
+        ("project.zip", b" " * (11 * 1024 * 1024), 413),
+    ],
+)
+def test_upload_rejects_unsupported_files_and_sizes(tmp_path, filename, payload, status):
+    with TestClient(create_app(tmp_path / "jobs.sqlite3"), base_url="http://localhost") as client:
+        assert client.post("/api/tasks/upload", files={"file": (filename, payload)}).status_code == status
+        assert client.get("/api/tasks").json() == []
 
 
 @pytest.mark.parametrize("mode", ["sast", "llm", "hybrid"])

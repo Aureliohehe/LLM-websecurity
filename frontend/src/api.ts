@@ -10,6 +10,7 @@ export interface Sample {
 export interface Job {
   id: string
   sample_id: string
+  upload_name?: string | null
   mode: Mode
   status: Status
   created_at: string
@@ -33,6 +34,8 @@ export interface Finding {
   end_line: number
   source: string
   sources?: string[]
+  rule_id: string
+  severity?: 'critical' | 'high' | 'medium' | 'low'
   message: string
   repairable: boolean
 }
@@ -70,8 +73,9 @@ export async function api<T>(path: string, body?: object, method = 'POST'): Prom
     `/api${path}`,
     body && {
       method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      ...(body instanceof FormData
+        ? { body }
+        : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     },
   )
   if (!response.ok) {
