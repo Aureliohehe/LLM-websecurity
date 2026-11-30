@@ -55,7 +55,7 @@ uv pip sync requirement.txt
 .venv/bin/python -m llm_web evaluate --mode all
 ```
 
-`evaluate` 使用仓库内六个开发样本和人工标注。`--mode all` 会运行三组；只需本地扫描时选用 `--mode sast`。批量输出包含 TP、FP、TN、FN、失败数，以及每次运行的告警、检测耗时和可用的 Token 统计。任一运行失败时，批量入口仍输出报告，并以退出码 `1` 提示。正式效果比较使用后续冻结的评估集。
+`evaluate` 使用仓库内六个开发样本和人工标注。`--mode all` 会运行三组；只需本地扫描时选用 `--mode sast`。批量报告包含整体与分 CWE 指标、逐样本运行记录、规则和样本摘要。失败单独计数，指标分母为零时写入 `null`。任一运行失败时，批量入口仍输出报告，并以退出码 `1` 提示。正式效果比较使用后续冻结的评估集。 [开发集基线及复跑说明](experiments/development-baseline/README.md)
 
 ## 生成并验证候选补丁
 

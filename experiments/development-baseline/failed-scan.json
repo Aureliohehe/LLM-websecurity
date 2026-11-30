@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "scanned_files": [
+    "app.py"
+  ],
+  "findings": [
+    {
+      "cwe_id": "CWE-798",
+      "path": "app.py",
+      "start_line": 4,
+      "end_line": 4,
+      "source": "semgrep",
+      "rule_id": "python-hardcoded-credential",
+      "message": "凭据相关变量直接使用了非空字符串字面量。",
+      "severity": "medium"
+    }
+  ],
+  "task": {
+    "id": "7584a7086808496e9cca6ad66b54aee4",
+    "sample_id": "hardcoded-credential-positive",
+    "mode": "sast",
+    "status": "succeeded",
+    "created_at": "2026-11-30T07:41:15.265Z",
+    "started_at": "2026-11-30T07:41:15.281Z",
+    "finished_at": "2026-11-30T07:41:16.588Z",
+    "stage": null,
+    "error": null
+  },
+  "snapshot_sha256": {
+    "app.py": "951ed19633266391386a3b0e9956794955b986130e848dfd8cde29c99d43a658"
+  },
+  "metadata": {
+    "elapsed_ms": 1287,
+    "model": null,
+    "tokens": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0
+    }
+  }
+}

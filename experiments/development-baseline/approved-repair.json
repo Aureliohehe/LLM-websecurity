@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "status": "pending_review",
+  "prompt_version": "python-repair-v3",
+  "attempts": [
+    {
+      "number": 1,
+      "tokens": {
+        "prompt_tokens": 266,
+        "completion_tokens": 69,
+        "total_tokens": 335
+      },
+      "checks": {
+        "baseline": {
+          "status": "passed",
+          "elapsed_ms": 522
+        },
+        "apply": {
+          "status": "passed",
+          "elapsed_ms": 9
+        },
+        "syntax": {
+          "status": "passed",
+          "elapsed_ms": 0
+        },
+        "static": {
+          "status": "passed",
+          "elapsed_ms": 1850
+        },
+        "behavior": {
+          "status": "passed",
+          "elapsed_ms": 324
+        },
+        "protection": {
+          "status": "passed",
+          "elapsed_ms": 322
+        }
+      },
+      "generation_ms": 620,
+      "status": "passed",
+      "stage": "protection"
+    }
+  ],
+  "sample_id": "hardcoded-credential-positive",
+  "snapshot_sha256": {
+    "app.py": "951ed19633266391386a3b0e9956794955b986130e848dfd8cde29c99d43a658"
+  },
+  "finding": {
+    "cwe_id": "CWE-798",
+    "path": "app.py",
+    "start_line": 4,
+    "end_line": 4,
+    "source": "semgrep",
+    "sources": [
+      "semgrep",
+      "llm"
+    ]
+  },
+  "model": "deepseek-flash",
+  "candidate_attempt": 1,
+  "task": {
+    "id": "9394574256fd4ecc99e68265228b122a",
+    "sample_id": "hardcoded-credential-positive",
+    "mode": "hybrid",
+    "status": "succeeded",
+    "created_at": "2026-11-30T07:41:10.573Z",
+    "started_at": "2026-11-30T07:41:10.592Z",
+    "finished_at": "2026-11-30T07:41:14.946Z",
+    "stage": null,
+    "error": null,
+    "task_id": "d1fe3cff80cb433e86e3709f2bf9e427",
+    "finding_id": 1,
+    "review": "approved",
+    "reviewed_at": "2026-11-30T07:41:15.171Z"
+  }
+}

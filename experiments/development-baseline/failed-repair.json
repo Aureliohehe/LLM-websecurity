@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "prompt_version": "python-repair-v3",
+  "attempts": [
+    {
+      "number": 1,
+      "tokens": null,
+      "checks": {
+        "baseline": {
+          "status": "passed",
+          "elapsed_ms": 405
+        },
+        "apply": {
+          "status": "passed",
+          "elapsed_ms": 2
+        },
+        "syntax": {
+          "status": "failed",
+          "elapsed_ms": 0
+        },
+        "static": {
+          "status": "not_run"
+        },
+        "behavior": {
+          "status": "not_run"
+        },
+        "protection": {
+          "status": "not_run"
+        }
+      },
+      "generation_ms": 0,
+      "status": "failed",
+      "stage": "syntax",
+      "error": "候选补丁未通过 syntax 检查。"
+    },
+    {
+      "number": 2,
+      "tokens": null,
+      "checks": {
+        "baseline": {
+          "status": "passed",
+          "elapsed_ms": 336
+        },
+        "apply": {
+          "status": "passed",
+          "elapsed_ms": 1
+        },
+        "syntax": {
+          "status": "failed",
+          "elapsed_ms": 0
+        },
+        "static": {
+          "status": "not_run"
+        },
+        "behavior": {
+          "status": "not_run"
+        },
+        "protection": {
+          "status": "not_run"
+        }
+      },
+      "generation_ms": 0,
+      "status": "failed",
+      "stage": "syntax",
+      "error": "候选补丁未通过 syntax 检查。"
+    }
+  ],
+  "sample_id": "hardcoded-credential-positive",
+  "snapshot_sha256": {
+    "app.py": "951ed19633266391386a3b0e9956794955b986130e848dfd8cde29c99d43a658"
+  },
+  "finding": {
+    "cwe_id": "CWE-798",
+    "path": "app.py",
+    "start_line": 4,
+    "end_line": 4,
+    "source": "semgrep"
+  },
+  "model": "deepseek-flash",
+  "candidate_attempt": 2,
+  "stage": "syntax",
+  "task": {
+    "id": "89f1f746465d410bb068532155e6ad9e",
+    "sample_id": "hardcoded-credential-positive",
+    "mode": "sast",
+    "status": "failed",
+    "created_at": "2026-11-30T07:41:16.814Z",
+    "started_at": "2026-11-30T07:41:16.832Z",
+    "finished_at": "2026-11-30T07:41:18.662Z",
+    "stage": "syntax",
+    "error": "候选补丁未通过 syntax 检查。",
+    "task_id": "7584a7086808496e9cca6ad66b54aee4",
+    "finding_id": 1,
+    "review": null,
+    "reviewed_at": null
+  }
+}

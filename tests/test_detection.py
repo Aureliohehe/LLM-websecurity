@@ -195,6 +195,16 @@ def test_batch_records_three_modes_and_separates_failures(model_environment):
     all_success = {"TP": 3, "FP": 0, "TN": 3, "FN": 0, "failed": 0, "total": 6}
     assert report["summary"]["sast"] == report["summary"]["hybrid"] == all_success
     assert report["summary"]["llm"] == {**all_success, "TN": 2, "failed": 1}
+    assert report["metrics"]["sast"]["f1"] == 1
+    assert report["metrics"]["sast"]["token_usage"]["total_tokens"] == {"runs": 6, "total": 0}
+    assert report["metrics"]["llm"]["scored"] == 5
+    assert report["metrics"]["llm"]["token_usage"]["total_tokens"] == {
+        "runs": 5, "total": 5 * USAGE["total_tokens"]
+    }
+    path_traversal = report["by_cwe"]["llm"]["CWE-22"]
+    assert (path_traversal["TP"], path_traversal["failed"], path_traversal["total"]) == (1, 1, 2)
+    assert path_traversal["false_positive_rate"] is None
+    assert len(report["provenance"]["sample_sha256"]) == 6
     (failure,) = [run for run in report["runs"] if run["status"] == "failed"]
     assert failure["stage"] == "llm"
     assert "report" not in failure
@@ -212,3 +222,5 @@ def test_evaluate_cli_writes_report_and_returns_failure(monkeypatch, capsys):
     assert main() == 1
     result = json.loads(capsys.readouterr().out)
     assert result["summary"]["llm"]["failed"] == 6
+    assert result["metrics"]["llm"]["f1"] is None
+    assert result["metrics"]["llm"]["mean_elapsed_ms"] is None
