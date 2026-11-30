@@ -381,7 +381,7 @@ def create_app(
     @app.post("/api/tasks", status_code=202)
     def create_task(body: ScanRequest):
         if body.sample_id not in app.state.worker.samples:
-            raise JobError(404, "课程样本不存在。")
+            raise JobError(404, "实例样本不存在。")
         row = store.create_scan(body.sample_id, body.mode)
         app.state.worker.changed.set()
         return _public_job(row)

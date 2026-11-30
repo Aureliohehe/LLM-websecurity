@@ -90,7 +90,7 @@ onUnmounted(() => { stopped = true; clearTimeout(timer) })
       <button class="button primary" :disabled="active || submitting" @click="start"><Play :size="15" aria-hidden="true" /> 运行开发集对照</button>
     </div>
   </section>
-  <p class="evaluation-note muted">开发集对照运行全部三种模式，并将已登记的课程源码发送给服务环境配置的模型。</p>
+  <p class="evaluation-note muted">开发集对照运行全部三种模式，并将已登记的实例样本源码发送给服务环境配置的模型。</p>
   <p v-if="source === 'frozen' && archiveError" class="notice failure" role="alert">{{ archiveError }}</p>
   <p v-if="source === 'development' && run?.error" class="notice failure" role="alert">{{ run.error }}</p>
   <div v-if="report" class="evaluation-report">

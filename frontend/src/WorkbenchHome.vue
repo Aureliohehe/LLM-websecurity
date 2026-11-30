@@ -3,12 +3,12 @@ import { computed, onMounted, ref } from 'vue'
 import {
   ArrowDown,
   ArrowRight,
-  ChevronRight,
   CodeXml,
   FileCode2,
   GitPullRequest,
   Play,
   ScanLine,
+  ShieldCheck,
   Upload,
 } from '@lucide/vue'
 import { api, type Finding, type Mode, type Sample, type Summary } from './api'
@@ -45,7 +45,12 @@ onMounted(async () => {
 })
 const featured = computed(() => props.samples.find(({ id }) => id === 'hardcoded-credential-positive'))
 const recent = computed(() => props.tasks.slice(0, 3))
-const pending = computed(() => props.tasks.filter((task) => task.pending_reviews > 0))
+const pendingCount = computed(() => props.tasks.reduce((count, task) => count + task.pending_reviews, 0))
+const snippet = computed(() => {
+  if (!record.value) return ''
+  const { finding, lines } = record.value
+  return lines.slice(finding.start_line - 1, finding.end_line).join('\n')
+})
 
 const methods = [
   {
@@ -66,10 +71,10 @@ const methods = [
 ] as const
 
 const flow = [
-  { title: '代码输入', detail: '上传 Python 源码或选择课程样本' },
-  { title: '漏洞检测', detail: 'Semgrep、LLM 或混合检测' },
-  { title: '补丁验证', detail: '在 Docker 中复检和回归' },
-  { title: '人工审核', detail: '对照差异，批准或拒绝' },
+  { title: '代码输入', detail: '上传 Python 源码或选择实例样本', icon: Upload },
+  { title: '漏洞检测', detail: '选择检测方式，核对告警证据', icon: ScanLine },
+  { title: '补丁验证', detail: '在隔离容器中复检并运行回归测试', icon: ShieldCheck },
+  { title: '人工审核', detail: '对照差异，批准或拒绝补丁', icon: GitPullRequest },
 ]
 
 function taskStatus(task: Summary) {
@@ -80,16 +85,15 @@ function taskStatus(task: Summary) {
 
 <template>
   <div class="workbench-home">
-    <section class="workbench-hero" aria-labelledby="workbench-title">
+    <section class="workbench-hero workbench-grid" aria-labelledby="workbench-title">
       <div class="workbench-hero-copy">
-        <p class="workbench-kicker mono">Application Security / Workbench</p>
         <h1 id="workbench-title" tabindex="-1">让代码安全问题<span>有迹可循。</span></h1>
         <p class="workbench-lead">
           用静态规则与大语言模型发现潜在漏洞，核查检测证据，并审查通过隔离验证的候选补丁。
         </p>
         <div class="workbench-hero-actions">
           <button class="button primary" :disabled="!samples.length" @click="emit('configure')">
-            选择课程样本 <ArrowRight :size="16" aria-hidden="true" />
+            选择实例样本 <ArrowRight :size="16" aria-hidden="true" />
           </button>
           <button class="button" :disabled="connection === 'offline' || busy" @click="emit('upload')">
             <Upload :size="16" aria-hidden="true" /> 上传代码
@@ -102,19 +106,19 @@ function taskStatus(task: Summary) {
 
       <figure class="workbench-preview" aria-labelledby="preview-file">
         <div class="preview-toolbar">
-          <span id="preview-file" class="mono"><FileCode2 :size="15" aria-hidden="true" /> {{ record ? record.finding.path : '课程样本' }}</span>
-          <div v-if="record" class="preview-switch" aria-label="课程样本预览">
+          <span id="preview-file" class="mono"><FileCode2 :size="15" aria-hidden="true" /> {{ record ? record.finding.path : '实例样本' }}</span>
+          <div v-if="record" class="preview-switch" aria-label="实例样本预览">
             <button :aria-pressed="preview === 'source'" @click="preview = 'source'">原始代码</button>
             <button :aria-pressed="preview === 'evidence'" @click="preview = 'evidence'">检测证据</button>
             <button :aria-pressed="preview === 'patch'" @click="preview = 'patch'">候选修复</button>
           </div>
         </div>
-        <ol v-if="record && preview === 'source'" class="preview-code mono" aria-label="课程样本原始代码">
+        <ol v-if="record && preview === 'source'" class="preview-code mono" aria-label="实例样本原始代码" tabindex="0">
           <li v-for="(line, index) in record.lines" :key="index" :class="{
             'code-finding': index + 1 >= record.finding.start_line && index + 1 <= record.finding.end_line,
           }"><code>{{ line || ' ' }}</code></li>
         </ol>
-        <div v-else-if="record && preview === 'evidence'" class="preview-details">
+        <div v-else-if="record && preview === 'evidence'" class="preview-details" role="region" aria-label="检测证据" tabindex="0">
           <div v-for="entry in record.finding.evidence" :key="entry.source + entry.start_line">
             <strong>{{ sourceLabel(entry.source) }}</strong>
             <span class="mono">{{ locationOf({ ...entry, path: record.finding.path }) }}</span>
@@ -126,7 +130,10 @@ function taskStatus(task: Summary) {
         <div v-if="record" class="preview-evidence">
           <span class="preview-cwe mono">{{ record.finding.cwe_id }}</span>
           <div><strong>硬编码凭据</strong>
-            <p>{{ preview === 'patch' ? '已通过隔离验证并批准' : '课程样本 · 归档运行' }}</p>
+            <div class="preview-caption">
+              <p :aria-hidden="preview === 'patch'">实例样本 · 归档运行</p>
+              <p :aria-hidden="preview !== 'patch'">已通过隔离验证并批准</p>
+            </div>
           </div>
         </div>
       </figure>
@@ -134,7 +141,7 @@ function taskStatus(task: Summary) {
 
     <section class="workbench-methods" aria-labelledby="methods-heading">
       <h2 id="methods-heading">选择审查方式</h2>
-      <div class="method-options">
+      <div class="method-options workbench-grid">
         <button
           v-for="method in methods"
           :key="method.id"
@@ -142,83 +149,92 @@ function taskStatus(task: Summary) {
           :disabled="!samples.length"
           @click="emit('configure', method.id)"
         >
-          <span class="method-meta mono"
+          <span class="method-meta"
             ><component :is="method.icon" :size="16" aria-hidden="true" />{{ method.engine }}</span
           >
-          <span class="method-title">{{ method.label }}<ChevronRight :size="17" aria-hidden="true" /></span>
+          <span class="method-title">{{ method.label }}<ArrowRight :size="16" aria-hidden="true" /></span>
           <span class="method-detail">{{ method.detail }}</span>
         </button>
       </div>
     </section>
 
-    <div class="workbench-return">
+    <div class="workbench-return workbench-grid">
       <section class="workbench-quick" aria-labelledby="quick-heading">
-        <div class="workbench-section-heading"><h2 id="quick-heading">快速体验</h2></div>
-        <div v-if="featured" class="quick-body">
-          <span class="mono quick-kicker"
-            >Python 课程样本 <span aria-hidden="true">/</span> {{ featured.cwe_id }}</span
-          >
-          <h3>硬编码凭据<span>阳性样本</span></h3>
-          <p>直接运行一次 Semgrep 扫描，查看规则如何定位凭据所在的代码行。</p>
-          <button class="button" :disabled="busy" @click="emit('quick', featured.id)">
-            <Play :size="14" aria-hidden="true" /> 运行示例
-          </button>
+        <h2 id="quick-heading">快速体验</h2>
+        <div v-if="featured" class="quick-body workbench-panel">
+          <div class="quick-heading">
+            <div>
+              <p class="quick-kicker">Python 实例样本 <span class="mono">{{ featured.cwe_id }}</span></p>
+              <h3>硬编码凭据</h3>
+            </div>
+            <span class="sample-variant">阳性样本</span>
+          </div>
+          <div v-if="record && snippet" class="quick-code">
+            <span class="mono"><FileCode2 :size="14" aria-hidden="true" /> {{ locationOf(record.finding) }}</span>
+            <pre class="mono"><code>{{ snippet }}</code></pre>
+          </div>
+          <div class="quick-action">
+            <p>运行 Semgrep 扫描，在报告中查看这条告警的命中位置。</p>
+            <button class="button" :disabled="busy" @click="emit('quick', featured.id)">
+              <Play :size="14" aria-hidden="true" /> 运行示例
+            </button>
+          </div>
         </div>
-        <p v-else class="workbench-empty">
-          {{ connection === 'loading' ? '正在读取课程样本。' : '课程样本暂不可用。' }}
+        <p v-else class="workbench-empty workbench-panel">
+          {{ connection === 'loading' ? '正在读取实例样本。' : '实例样本暂不可用。' }}
         </p>
       </section>
 
-      <section class="workbench-activity" aria-labelledby="recent-heading">
-        <div class="workbench-section-heading">
-          <h2 id="recent-heading">最近的审查任务</h2>
-          <button class="workbench-link" @click="emit('showTasks', 'all')">
-            查看全部任务 <ArrowRight :size="14" aria-hidden="true" />
+      <section class="workbench-activity" aria-labelledby="activity-heading">
+        <h2 id="activity-heading">继续工作</h2>
+        <div class="workbench-panel activity-body">
+          <button v-if="pendingCount" class="pending-task" @click="emit('showPatches')">
+            <span class="pending-label">
+              <strong class="mono pending-count">{{ pendingCount }}</strong>
+              <span>待审核补丁</span>
+            </span>
+            <span class="continue-label">继续审核 <ArrowRight :size="16" aria-hidden="true" /></span>
           </button>
-        </div>
-        <div v-if="pending.length" class="workbench-pending">
-          <button class="pending-task" @click="emit('showPatches')">
-            <span
-              ><strong>待审核补丁</strong
-              ><small>{{ pending.reduce((sum, task) => sum + task.pending_reviews, 0) }} 项待审</small></span
-            >
-            <span class="continue-label">继续审核 <ArrowRight :size="14" aria-hidden="true" /></span>
-          </button>
-        </div>
-        <ul v-if="recent.length" class="recent-list">
-          <li v-for="task in recent" :key="task.id">
-            <button class="recent-task" @click="emit('openTask', task.id)">
-              <span
-                ><strong>{{ taskLabel(task) }}</strong
-                ><small class="mono"
-                  >{{ configuredSource[task.mode] }} · {{ timeLabel(task.created_at) }}</small
-                ></span
-              >
-              <span class="recent-status"
-                >{{ taskStatus(task) }}<ChevronRight :size="15" aria-hidden="true"
-              /></span>
+          <div class="recent-heading">
+            <h3>最近任务</h3>
+            <button class="workbench-link" @click="emit('showTasks', 'all')">
+              全部任务 <ArrowRight :size="14" aria-hidden="true" />
             </button>
-          </li>
-        </ul>
-        <p v-else class="workbench-empty">
-          {{
-            connection === 'online'
-              ? '暂无扫描任务。可以先运行一个课程样本。'
-              : connection === 'loading'
-                ? '正在读取任务。'
-                : '无法读取任务。'
-          }}
-        </p>
-        <p v-if="!pending.length && connection === 'online'" class="workbench-no-pending">暂无待审核补丁</p>
+          </div>
+          <ul v-if="recent.length" class="recent-list" aria-label="最近任务">
+            <li v-for="task in recent" :key="task.id">
+              <button class="recent-task" @click="emit('openTask', task.id)">
+                <span class="recent-description">
+                  <strong>{{ taskLabel(task) }}</strong>
+                  <small>
+                    {{ configuredSource[task.mode] }} ·
+                    <time class="mono" :datetime="task.created_at">{{ timeLabel(task.created_at) }}</time>
+                  </small>
+                </span>
+                <span class="recent-status">{{ taskStatus(task) }}</span>
+              </button>
+            </li>
+          </ul>
+          <p v-else class="workbench-empty">
+            {{
+              connection === 'online'
+                ? '暂无扫描任务。可以先运行一个实例样本。'
+                : connection === 'loading'
+                  ? '正在读取任务。'
+                  : '无法读取任务。'
+            }}
+          </p>
+        </div>
       </section>
     </div>
 
     <section id="review-flow" class="workbench-flow" aria-labelledby="flow-heading" tabindex="-1">
-      <h2 id="flow-heading">安全审查流程</h2>
-      <ol>
-        <li v-for="step in flow" :key="step.title">
-          <strong>{{ step.title }}</strong
-          ><span>{{ step.detail }}</span>
+      <h2 id="flow-heading">安全审查如何工作</h2>
+      <ol class="workbench-grid">
+        <li v-for="(step, index) in flow" :key="step.title">
+          <component :is="step.icon" class="flow-icon" :size="18" aria-hidden="true" />
+          <div><strong>{{ step.title }}</strong><p>{{ step.detail }}</p></div>
+          <ArrowRight v-if="index < flow.length - 1" class="flow-arrow" :size="15" aria-hidden="true" />
         </li>
       </ol>
     </section>

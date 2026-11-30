@@ -86,7 +86,7 @@ onMounted(load)
     <section class="settings-row" aria-labelledby="rule-settings">
       <div><h2 id="rule-settings">扫描与规则</h2><p>适用于随后开始的工作台任务。</p></div>
       <div class="settings-fields">
-        <label>课程样本默认模式<select v-model="mode" aria-label="课程样本默认模式" :disabled="busy">
+        <label>实例样本默认模式<select v-model="mode" aria-label="实例样本默认模式" :disabled="busy">
           <option v-for="(label, value) in modeLabels" :key="value" :value="value">{{ label }}</option>
         </select></label>
         <fieldset class="settings-rules" :disabled="busy">

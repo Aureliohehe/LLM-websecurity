@@ -11,10 +11,16 @@ const sampleNames: Record<string, string> = {
 
 export const configuredSource: Record<Mode, string> = { sast: 'Semgrep', llm: 'LLM', hybrid: 'Semgrep + LLM' }
 
-export function sampleLabel(id: string) {
+export function sampleVariant(id: string) {
+  if (id.endsWith('-positive')) return '阳性样本'
+  if (id.endsWith('-negative')) return '阴性样本'
+  return '实例样本'
+}
+
+export function sampleLabel(id: string, includeVariant = true) {
   const key = id.replace(/-(positive|negative)$/, '')
-  const variant = id.endsWith('-positive') ? ' · 阳性样本' : id.endsWith('-negative') ? ' · 阴性样本' : ''
-  return `${sampleNames[key] ?? key}${variant}`
+  const name = sampleNames[key] ?? key
+  return includeVariant && key !== id ? `${name} · ${sampleVariant(id)}` : name
 }
 
 export function taskLabel(task: Pick<Job, 'sample_id' | 'upload_name'>) {

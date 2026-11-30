@@ -133,7 +133,7 @@ def repair_from_report(
         root, targets = scanner.prepare_project(project)
         sample, snapshot = model.approved_snapshot(root, targets)
         if not supports_repair(sample, sample.cwe_id):
-            raise ScanError("该课程样本暂无补丁验证用例。")
+            raise ScanError("该实例样本暂无补丁验证用例。")
         finding = _finding(scan_report, index, snapshot, sample.cwe_id)
     except ScanError as error:
         return RepairResult({**report, "stage": "input", "error": str(error)})

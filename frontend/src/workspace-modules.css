@@ -137,16 +137,6 @@ input[type='checkbox'] { accent-color: var(--action); }
   background: transparent;
   color: var(--ink);
 }
-.task-mode-filter {
-  white-space: nowrap;
-}
-.task-status-detail {
-  display: block;
-  max-width: 27ch;
-  margin-top: 3px;
-  font-size: .74rem;
-  overflow-wrap: anywhere;
-}
 .catalog-grid {
   display: grid;
   grid-template-columns: minmax(240px, .46fr) minmax(0, 1fr);

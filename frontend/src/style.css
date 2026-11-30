@@ -260,92 +260,11 @@ h1 {
   text-underline-offset: 0.2em;
 }
 
-.task-list,
 .ide,
 .bounded {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper);
-}
-.task-list {
-  container-type: inline-size;
-}
-.list-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  padding: 0 12px;
-  min-height: 48px;
-}
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.filters button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 6px 9px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 0.86rem;
-  white-space: nowrap;
-}
-.filters button:hover {
-  color: var(--ink);
-  background: var(--panel);
-}
-.filters button[aria-pressed='true'] {
-  color: var(--ink);
-  font-weight: 700;
-}
-.filters button[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-  inset: auto 7px 0;
-  height: 2px;
-  background: var(--ink);
-}
-.filters .mono {
-  font-size: 0.74rem;
-  color: var(--muted);
-}
-.search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 32px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  padding: 3px 8px;
-  background: var(--paper);
-  color: var(--muted);
-}
-.search:focus-within {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-.search input {
-  min-width: 0;
-  width: min(100%, 180px);
-  padding: 2px 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font-size: 0.84rem;
-}
-.search input::placeholder {
-  color: var(--muted);
-}
-.table-wrap {
-  position: relative;
 }
 table {
   width: 100%;
@@ -370,37 +289,6 @@ td:first-child {
 }
 tr:hover td {
   background: var(--panel);
-}
-.task-link {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 38px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
-}
-.task-link:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
-}
-.task-link svg,
-.task-link small {
-  color: var(--muted);
-}
-.task-link strong {
-  font-size: 0.9rem;
-}
-.task-link small {
-  display: block;
-  font-size: 0.73rem;
-}
-.source-label {
-  font-size: 0.79rem;
-}
-.review-count {
-  font-weight: 650;
 }
 .status {
   display: inline-flex;
@@ -445,9 +333,6 @@ tr:hover td {
   padding: 20px 16px;
   color: var(--muted);
   font-size: 0.9rem;
-}
-.task-list .empty {
-  border-top: 1px solid var(--line);
 }
 .notice {
   display: flex;
@@ -953,63 +838,6 @@ select {
   }
 }
 
-@container (max-width: 790px) {
-  .table-wrap table,
-  .table-wrap tbody {
-    display: block;
-  }
-  .table-wrap thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .table-wrap tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 4px 8px;
-    padding: 7px 10px 10px;
-    border-top: 1px solid var(--line);
-  }
-  .table-wrap td,
-  .table-wrap td:first-child {
-    padding: 0;
-    border: 0;
-    overflow-wrap: anywhere;
-  }
-  .table-wrap td:nth-child(1) {
-    grid-area: 1 / 1;
-  }
-  .table-wrap td:nth-child(2) {
-    grid-area: 1 / 2;
-    align-self: center;
-  }
-  .table-wrap td:nth-child(3) {
-    grid-area: 2 / 1;
-  }
-  .table-wrap td:nth-child(4) {
-    grid-area: 2 / 2;
-  }
-  .table-wrap td:nth-child(5) {
-    grid-area: 3 / 1;
-  }
-  .table-wrap td:nth-child(5)::before {
-    content: '发现 ';
-    color: var(--muted);
-    font-family: var(--sans);
-  }
-  .table-wrap td:nth-child(6) {
-    grid-area: 3 / 2;
-  }
-  .table-wrap td:nth-child(7) {
-    grid-area: 4 / 1 / span 1 / span 2;
-  }
-  .table-wrap td:is(:nth-child(2), :nth-child(4), :nth-child(6)) {
-    text-align: right;
-  }
-}
 @media (max-width: 1040px) {
   .ide {
     grid-template-columns: minmax(155px, 0.32fr) minmax(0, 1fr);
@@ -1046,22 +874,6 @@ select {
   }
   .page-heading {
     margin-bottom: 13px;
-  }
-  .list-toolbar {
-    padding: 0 7px 6px;
-    gap: 2px 8px;
-  }
-  .filters {
-    gap: 2px;
-  }
-  .filters button {
-    padding-inline: 6px;
-  }
-  .search {
-    width: 100%;
-  }
-  .search input {
-    width: 100%;
   }
   .ide {
     grid-template-columns: minmax(0, 1fr);

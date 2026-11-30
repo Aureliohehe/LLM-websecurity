@@ -4,7 +4,6 @@ import {
   ArrowDownToLine,
   ArrowLeft,
   Check,
-  ChevronRight,
   CircleAlert,
   CodeXml,
   Download,
@@ -13,9 +12,7 @@ import {
   ListChecks,
   LoaderCircle,
   Moon,
-  Plus,
   ScanLine,
-  Search,
   ShieldCheck,
   Settings,
   Sun,
@@ -25,11 +22,13 @@ import PatchDiff from './PatchDiff.vue'
 import FindingEvidence from './FindingEvidence.vue'
 import ValidationChecks from './ValidationChecks.vue'
 import WorkbenchHome from './WorkbenchHome.vue'
+import ScanTasks from './ScanTasks.vue'
+import { taskFilters } from './task-filters'
 import FindingsCenter from './FindingsCenter.vue'
 import PatchesCenter from './PatchesCenter.vue'
 import EvaluationPage from './EvaluationPage.vue'
 import SettingsPage from './SettingsPage.vue'
-import { active, configuredSource, locationOf, reviewLabel, sampleLabel, severityLabel, sourceLabel, sourcesOf, stageLabel, statusLabel, taskLabel, timeLabel } from './presentation'
+import { active, locationOf, reviewLabel, sampleLabel, severityLabel, sourceLabel, sourcesOf, stageLabel, statusLabel, taskLabel, timeLabel } from './presentation'
 import {
   api,
   type Decision,
@@ -59,14 +58,6 @@ const modes = [
   { id: 'llm', label: '模型审查', detail: 'LLM 分析', icon: CodeXml },
   { id: 'hybrid', label: '混合检测', detail: '规则与模型融合', icon: GitPullRequest },
 ] as const
-const filters = [
-  { id: 'all', label: '全部' },
-  { id: 'active', label: '执行中' },
-  { id: 'review', label: '待审核' },
-  { id: 'succeeded', label: '已完成' },
-  { id: 'failed', label: '失败' },
-]
-
 const address = new URLSearchParams(window.location.search)
 const readId = (key: string, params = address) => params.get(key)?.match(/^[a-f0-9]{32}$/)?.[0] ?? ''
 const taskId = ref(readId('task'))
@@ -98,8 +89,6 @@ const findingsRevision = computed(() => tasks.value.map(
 const task = ref<Scan | null>(null)
 const repair = ref<RepairDetail | null>(null)
 const filter = ref(taskFilter(address))
-const query = ref('')
-const taskModeFilter = ref<Mode | ''>('')
 const connection = ref<'loading' | 'online' | 'offline'>('loading')
 const busy = ref(false)
 const error = ref('')
@@ -126,35 +115,11 @@ function detailView(params: URLSearchParams, repair: string) {
 }
 
 function taskFilter(params: URLSearchParams) {
-  return filters.find(({ id }) => id === params.get('status'))?.id ?? 'all'
+  return taskFilters.find(({ id }) => id === params.get('status'))?.id ?? 'all'
 }
 
 const modeLabel = (value: Mode) => modes.find((item) => item.id === value)?.label ?? value
 
-function matchesFilter(item: Summary, value: string) {
-  if (value === 'all') return true
-  if (value === 'active') return active(item)
-  if (value === 'review') return item.pending_reviews > 0
-  return item.status === value
-}
-
-const filterCounts = computed(() =>
-  Object.fromEntries(
-    filters.map(({ id }) => [id, tasks.value.filter((item) => matchesFilter(item, id)).length]),
-  ),
-)
-const filteredTasks = computed(() =>
-  tasks.value.filter((item) => {
-    const search = query.value.trim().toLowerCase()
-    return (
-      matchesFilter(item, filter.value) &&
-      (!taskModeFilter.value || item.mode === taskModeFilter.value) &&
-      `${taskLabel(item)} ${item.sample_id} ${modeLabel(item.mode)} ${configuredSource[item.mode]} ${item.id}`
-        .toLowerCase()
-        .includes(search)
-    )
-  }),
-)
 const selectedFinding = computed(() => task.value?.findings.find((item) => item.id === findingId.value))
 const findingGroups = computed(() => {
   const groups = new Map<string, Finding[]>()
@@ -282,11 +247,7 @@ function setFilter(value: string) {
 
 function navigate(destination: RootView, nextFilter = 'all', candidate = '') {
   rootView.value = destination
-  if (destination === 'tasks') {
-    filter.value = nextFilter
-    query.value = ''
-    taskModeFilter.value = ''
-  }
+  if (destination === 'tasks') filter.value = nextFilter
   selectTask('')
   candidateId.value = candidate
   error.value = ''
@@ -349,6 +310,11 @@ function openScanDialog(selectedMode = defaultMode.value) {
   scanSource.value = 'sample'
   sampleMode.value = selectedMode
   scanDialog.value?.showModal()
+}
+
+function rescanSample(item: Summary) {
+  sampleId.value = item.sample_id
+  openScanDialog(item.mode)
 }
 
 function openUploadDialog() {
@@ -497,116 +463,19 @@ onUnmounted(() => {
       @show-patches="navigate('patches')"
     />
 
-    <template v-else-if="view === 'tasks'">
-      <header class="page-heading">
-        <div>
-          <h1 ref="pageHeading" tabindex="-1">扫描任务</h1>
-          <p v-if="connection === 'online'">
-            <span class="mono">{{ tasks.length }}</span> 项任务
-          </p>
-        </div>
-        <button class="button primary" :disabled="connection === 'offline'" @click="openScanDialog()">
-          <Plus :size="16" aria-hidden="true" /> 新建扫描
-        </button>
-      </header>
-      <section class="task-list" aria-label="扫描任务列表">
-        <div class="list-toolbar">
-          <div class="filters" aria-label="按状态筛选">
-            <button
-              v-for="item in filters"
-              :key="item.id"
-              :aria-pressed="item.id === filter"
-              @click="setFilter(item.id)"
-            >
-              {{ item.label
-              }}<span v-if="connection === 'online'" class="mono">{{ filterCounts[item.id] }}</span>
-            </button>
-          </div>
-          <label class="search"
-            ><Search :size="15" aria-hidden="true" /><span class="sr-only">搜索任务</span
-            ><input v-model="query" type="search" placeholder="搜索样本、文件名或任务"
-          /></label>
-          <label class="inline-filter task-mode-filter">检测配置
-            <select v-model="taskModeFilter" aria-label="检测配置"><option value="">全部</option>
-              <option v-for="item in modes" :key="item.id" :value="item.id">{{ item.label }}</option>
-            </select>
-          </label>
-        </div>
-        <div v-if="filteredTasks.length" class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">代码 / 任务</th>
-                <th scope="col">扫描状态</th>
-                <th scope="col">检测配置</th>
-                <th scope="col" title="按 CWE 默认等级取最高值">风险等级</th>
-                <th scope="col">发现</th>
-                <th scope="col">补丁审核</th>
-                <th scope="col">创建时间</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in filteredTasks" :key="item.id">
-                <td>
-                  <button
-                    class="task-link"
-                    :aria-label="`查看 ${taskLabel(item)}，任务 ${item.id.slice(0, 8)}`"
-                    @click="openTask(item.id)"
-                  >
-                    <FileCode2 :size="16" aria-hidden="true" /><span
-                      ><strong>{{ taskLabel(item) }}</strong
-                      ><small class="mono">{{ item.id.slice(0, 8) }}</small></span
-                    >
-                  </button>
-                </td>
-                <td>
-                  <span class="status" :class="item.status">{{ statusLabel(item.status) }}</span>
-                  <small v-if="item.status === 'running' && item.stage" class="task-status-detail muted">{{ stageLabel(item.stage) }}</small>
-                  <small v-if="item.status === 'failed' && item.error" class="task-status-detail muted" :title="item.error">{{ stageLabel(item.stage) }} · {{ item.error }}</small>
-                </td>
-                <td>
-                  <span class="mono source-label">{{ configuredSource[item.mode] }}</span>
-                </td>
-                <td>
-                  <span v-if="item.severity" class="severity" :class="item.severity">{{
-                    severityLabel(item.severity)
-                  }}</span>
-                  <span v-else class="muted">{{ item.finding_count ? '未评级' : '—' }}</span>
-                </td>
-                <td class="mono">
-                  <span v-if="item.status === 'succeeded'">{{ item.finding_count }}</span
-                  ><span v-else class="muted">—</span>
-                </td>
-                <td>
-                  <span v-if="item.pending_reviews" class="review-count"
-                    ><span class="mono">{{ item.pending_reviews }}</span> 待审</span
-                  >
-                  <span v-if="item.active_repairs" class="muted"
-                    >{{ item.pending_reviews ? ' · ' : '' }}修复中</span
-                  >
-                  <span v-if="!item.pending_reviews && !item.active_repairs" class="muted">—</span>
-                </td>
-                <td>
-                  <time class="mono muted" :datetime="item.created_at">{{ timeLabel(item.created_at) }}</time>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div v-else class="empty" role="status">
-          <ListChecks :size="19" aria-hidden="true" />
-          <strong>{{
-            tasks.length
-              ? '没有匹配的任务'
-              : connection === 'loading'
-                ? '正在读取任务'
-                : connection === 'offline'
-                  ? '暂时无法读取任务'
-                  : '暂无扫描任务'
-          }}</strong>
-        </div>
-      </section>
-    </template>
+    <ScanTasks
+      v-else-if="view === 'tasks'"
+      :tasks="tasks"
+      :samples="samples"
+      :connection="connection"
+      :filter="filter"
+      @filter="setFilter"
+      @create="openScanDialog()"
+      @open-task="openTask"
+      @open-patch="openCandidate"
+      @rescan="rescanSample"
+      @retry="error = ''; refresh()"
+    />
 
     <FindingsCenter v-else-if="view === 'findings'" :revision="findingsRevision" @open-task="openCatalogFinding" @open-patch="openCandidate" />
     <PatchesCenter v-else-if="view === 'patches'" :initial-id="candidateId" @open-task="openCatalogFinding" />
@@ -717,7 +586,7 @@ onUnmounted(() => {
                 </option>
               </select>
             </label>
-            <p v-if="task.upload_name" class="muted">候选补丁生成仅适用于课程样本。</p>
+            <p v-if="task.upload_name" class="muted">候选补丁生成仅适用于实例样本。</p>
             <p v-else-if="!selectedFinding.repairable" class="muted">该告警暂无对应的修复验证用例。</p>
             <p v-else-if="repair && active(repair)" class="inline-state" role="status">
               <LoaderCircle :size="15" class="spin" aria-hidden="true" />{{ statusLabel(repair.status) }} ·
@@ -801,7 +670,7 @@ onUnmounted(() => {
       <div class="dialog-fields">
         <label class="field-label" for="scan-source">代码来源</label>
         <select id="scan-source" v-model="scanSource" :disabled="busy" autofocus @change="changeScanSource">
-          <option value="sample">课程样本</option>
+          <option value="sample">实例样本</option>
           <option value="upload">上传代码</option>
         </select>
         <fieldset v-show="scanSource === 'upload'" :disabled="busy || scanSource !== 'upload'">
@@ -820,7 +689,7 @@ onUnmounted(() => {
           </p>
         </fieldset>
         <fieldset v-if="scanSource === 'sample'" :disabled="busy">
-          <label class="field-label" for="sample">课程样本</label>
+          <label class="field-label" for="sample">实例样本</label>
           <select id="sample" v-model="sampleId" required>
             <option value="" disabled>请选择样本</option>
             <option v-for="item in samples" :key="item.id" :value="item.id">{{ sampleLabel(item.id) }}</option>

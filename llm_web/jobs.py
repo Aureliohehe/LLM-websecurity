@@ -250,7 +250,7 @@ class JobStore:
             if not 1 <= finding_id <= len(findings):
                 raise JobError(404, "扫描报告中没有这条告警。")
             if scan["upload_name"] is not None:
-                raise JobError(409, "候选补丁生成仅适用于课程样本。")
+                raise JobError(409, "候选补丁生成仅适用于实例样本。")
             sample = samples.get(scan["sample_id"])
             if not supports_repair(sample, findings[finding_id - 1]["cwe_id"]):
                 raise JobError(409, "这条告警超出当前样本的修复范围。")
@@ -411,11 +411,11 @@ class JobWorker:
 
         sample = self.samples.get(job["sample_id"])
         if sample is None:
-            raise scanner.ScanError("课程样本已从清单移除。")
+            raise scanner.ScanError("实例样本已从清单移除。")
         root, targets = scanner.prepare_project(sample.directory)
         registered, _ = model.approved_snapshot(root, targets)
         if registered.file_sha256 != sample.file_sha256:
-            raise scanner.ScanError("课程样本清单已变更，请重新启动服务。")
+            raise scanner.ScanError("实例样本清单已变更，请重新启动服务。")
 
         if job["parent_id"] is None:
             self.store.set_stage(job["id"], "detect")
@@ -425,7 +425,7 @@ class JobWorker:
 
         scan = self.store.get(job["parent_id"])
         if json.loads(scan["snapshot"]) != registered.file_sha256:
-            raise scanner.ScanError("课程样本与扫描时的快照不一致，请重新扫描。")
+            raise scanner.ScanError("实例样本与扫描时的快照不一致，请重新扫描。")
         self.store.set_stage(job["id"], "repair")
         result = repair_from_report(
             root,
