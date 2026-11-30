@@ -1,0 +1,1348 @@
+{
+  "schema_version": 1,
+  "split": "development",
+  "status": "complete",
+  "provenance": {
+    "sample_sha256": {
+      "path-traversal-positive": {
+        "app.py": "92d4b252a99acaf9a14ec67e63b35fec6879c6cc6b5c053b132dd08392e1f4df"
+      },
+      "sql-injection-positive": {
+        "app.py": "7d621b5db7e318941993f8d11e30fa87f572cbd22bbb0d9d8adc1741b31e5348"
+      },
+      "hardcoded-credential-positive": {
+        "app.py": "951ed19633266391386a3b0e9956794955b986130e848dfd8cde29c99d43a658"
+      }
+    },
+    "semgrep_version": "1.79.0",
+    "docker_version": "29.1.3",
+    "verification_image": "sha256:0c38f4838b36c775f4e302e373633ac1dcb312281f72c35938f20c5a7d8dcea0",
+    "model": "deepseek-flash",
+    "request_parameters": {
+      "response_format": {
+        "type": "json_object"
+      },
+      "thinking": {
+        "type": "disabled"
+      },
+      "max_tokens": 2048
+    },
+    "detection_prompt_version": "python-review-v4",
+    "repair_prompt_version": "python-repair-v3",
+    "verification_timeout_seconds": 180
+  },
+  "cases": [
+    {
+      "sample_id": "path-traversal-positive",
+      "cwe_id": "CWE-22",
+      "annotation": {
+        "path": "app.py",
+        "start_line": 11,
+        "end_line": 11
+      },
+      "mode": null,
+      "input_origin": "manual_annotation",
+      "detection": null,
+      "repair": {
+        "elapsed_ms": 4549,
+        "report": {
+          "schema_version": 1,
+          "status": "pending_review",
+          "prompt_version": "python-repair-v3",
+          "attempts": [
+            {
+              "number": 1,
+              "tokens": {
+                "prompt_tokens": 289,
+                "completion_tokens": 108,
+                "total_tokens": 397
+              },
+              "checks": {
+                "baseline": {
+                  "status": "passed",
+                  "elapsed_ms": 487
+                },
+                "apply": {
+                  "status": "passed",
+                  "elapsed_ms": 12
+                },
+                "syntax": {
+                  "status": "passed",
+                  "elapsed_ms": 0
+                },
+                "static": {
+                  "status": "passed",
+                  "elapsed_ms": 1848
+                },
+                "behavior": {
+                  "status": "passed",
+                  "elapsed_ms": 321
+                },
+                "protection": {
+                  "status": "passed",
+                  "elapsed_ms": 314
+                }
+              },
+              "generation_ms": 979,
+              "status": "passed",
+              "stage": "protection"
+            }
+          ],
+          "sample_id": "path-traversal-positive",
+          "snapshot_sha256": {
+            "app.py": "92d4b252a99acaf9a14ec67e63b35fec6879c6cc6b5c053b132dd08392e1f4df"
+          },
+          "finding": {
+            "cwe_id": "CWE-22",
+            "path": "app.py",
+            "start_line": 11,
+            "end_line": 11,
+            "source": "semgrep"
+          },
+          "model": "deepseek-flash",
+          "candidate_attempt": 1
+        },
+        "validated_patch": {
+          "sha256": "edb8eea33cf7624fbe3d8f2249781b1b183159a562d1e0bd9da37148cbe8f01d",
+          "diff": "--- a/app.py\n+++ b/app.py\n@@ -1,11 +1,12 @@\n from pathlib import Path\n from typing import TYPE_CHECKING\n \n-from flask import Flask, request, send_file\n+from flask import Flask, request, send_from_directory\n \n app = Flask(__name__)\n \n if TYPE_CHECKING:\n     # Static review example only. The application exposes no download route.\n     def review_download():\n-        return send_file(Path(request.args.get(\"name\", \"\")))\n+        reports_dir = Path(\"reports\")\n+        return send_from_directory(reports_dir, request.args.get(\"name\", \"\"))\n"
+        }
+      },
+      "outcome": "validated"
+    },
+    {
+      "sample_id": "sql-injection-positive",
+      "cwe_id": "CWE-89",
+      "annotation": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "mode": null,
+      "input_origin": "manual_annotation",
+      "detection": null,
+      "repair": {
+        "elapsed_ms": 3990,
+        "report": {
+          "schema_version": 1,
+          "status": "pending_review",
+          "prompt_version": "python-repair-v3",
+          "attempts": [
+            {
+              "number": 1,
+              "tokens": {
+                "prompt_tokens": 283,
+                "completion_tokens": 89,
+                "total_tokens": 372
+              },
+              "checks": {
+                "baseline": {
+                  "status": "passed",
+                  "elapsed_ms": 350
+                },
+                "apply": {
+                  "status": "passed",
+                  "elapsed_ms": 2
+                },
+                "syntax": {
+                  "status": "passed",
+                  "elapsed_ms": 0
+                },
+                "static": {
+                  "status": "passed",
+                  "elapsed_ms": 1548
+                },
+                "behavior": {
+                  "status": "passed",
+                  "elapsed_ms": 330
+                },
+                "protection": {
+                  "status": "passed",
+                  "elapsed_ms": 341
+                }
+              },
+              "generation_ms": 969,
+              "status": "passed",
+              "stage": "protection"
+            }
+          ],
+          "sample_id": "sql-injection-positive",
+          "snapshot_sha256": {
+            "app.py": "7d621b5db7e318941993f8d11e30fa87f572cbd22bbb0d9d8adc1741b31e5348"
+          },
+          "finding": {
+            "cwe_id": "CWE-89",
+            "path": "app.py",
+            "start_line": 10,
+            "end_line": 10,
+            "source": "semgrep"
+          },
+          "model": "deepseek-flash",
+          "candidate_attempt": 1
+        },
+        "validated_patch": {
+          "sha256": "8f43215a493fa3c14cccd95a003d3aa6775ce842e938117e4a795e620396b785",
+          "diff": "--- a/app.py\n+++ b/app.py\n@@ -7,4 +7,4 @@\n if TYPE_CHECKING:\n     # Static review example only. The application exposes no database route.\n     def review_query(cursor, account_name):\n-        return cursor.execute(f\"SELECT id FROM accounts WHERE name = '{account_name}'\")\n+        return cursor.execute(\"SELECT id FROM accounts WHERE name = ?\", (account_name,))\n"
+        }
+      },
+      "outcome": "validated"
+    },
+    {
+      "sample_id": "hardcoded-credential-positive",
+      "cwe_id": "CWE-798",
+      "annotation": {
+        "path": "app.py",
+        "start_line": 4,
+        "end_line": 4
+      },
+      "mode": null,
+      "input_origin": "manual_annotation",
+      "detection": null,
+      "repair": {
+        "elapsed_ms": 3585,
+        "report": {
+          "schema_version": 1,
+          "status": "pending_review",
+          "prompt_version": "python-repair-v3",
+          "attempts": [
+            {
+              "number": 1,
+              "tokens": {
+                "prompt_tokens": 252,
+                "completion_tokens": 70,
+                "total_tokens": 322
+              },
+              "checks": {
+                "baseline": {
+                  "status": "passed",
+                  "elapsed_ms": 329
+                },
+                "apply": {
+                  "status": "passed",
+                  "elapsed_ms": 1
+                },
+                "syntax": {
+                  "status": "passed",
+                  "elapsed_ms": 0
+                },
+                "static": {
+                  "status": "passed",
+                  "elapsed_ms": 1491
+                },
+                "behavior": {
+                  "status": "passed",
+                  "elapsed_ms": 346
+                },
+                "protection": {
+                  "status": "passed",
+                  "elapsed_ms": 358
+                }
+              },
+              "generation_ms": 597,
+              "status": "passed",
+              "stage": "protection"
+            }
+          ],
+          "sample_id": "hardcoded-credential-positive",
+          "snapshot_sha256": {
+            "app.py": "951ed19633266391386a3b0e9956794955b986130e848dfd8cde29c99d43a658"
+          },
+          "finding": {
+            "cwe_id": "CWE-798",
+            "path": "app.py",
+            "start_line": 4,
+            "end_line": 4,
+            "source": "semgrep"
+          },
+          "model": "deepseek-flash",
+          "candidate_attempt": 1
+        },
+        "validated_patch": {
+          "sha256": "8eddd9c45bd96aa4618e36556af3511adbacd49049bf056d38c152e34b437fb3",
+          "diff": "--- a/app.py\n+++ b/app.py\n@@ -1,7 +1,9 @@\n+import os\n+\n from flask import Flask\n \n app = Flask(__name__)\n-api_token = \"course-fixture-placeholder\"\n+api_token = os.environ.get(\"APP_API_TOKEN\")\n \n \n @app.get(\"/health\")\n"
+        }
+      },
+      "outcome": "validated"
+    },
+    {
+      "sample_id": "path-traversal-positive",
+      "cwe_id": "CWE-22",
+      "annotation": {
+        "path": "app.py",
+        "start_line": 11,
+        "end_line": 11
+      },
+      "mode": "sast",
+      "input_origin": "detector",
+      "detection": {
+        "elapsed_ms": 1732,
+        "tokens": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "report": {
+          "schema_version": 1,
+          "scanned_files": [
+            "app.py"
+          ],
+          "findings": [
+            {
+              "cwe_id": "CWE-22",
+              "path": "app.py",
+              "start_line": 11,
+              "end_line": 11,
+              "source": "semgrep",
+              "rule_id": "flask-untrusted-file-path",
+              "message": "文件响应使用查询参数直接构造的路径，检查目录范围约束。"
+            }
+          ]
+        },
+        "matching_finding_index": 0
+      },
+      "repair": {
+        "elapsed_ms": 5282,
+        "report": {
+          "schema_version": 1,
+          "status": "pending_review",
+          "prompt_version": "python-repair-v3",
+          "attempts": [
+            {
+              "number": 1,
+              "tokens": {
+                "prompt_tokens": 289,
+                "completion_tokens": 128,
+                "total_tokens": 417
+              },
+              "checks": {
+                "baseline": {
+                  "status": "passed",
+                  "elapsed_ms": 349
+                },
+                "apply": {
+                  "status": "passed",
+                  "elapsed_ms": 3
+                },
+                "syntax": {
+                  "status": "passed",
+                  "elapsed_ms": 0
+                },
+                "static": {
+                  "status": "passed",
+                  "elapsed_ms": 2300
+                },
+                "behavior": {
+                  "status": "passed",
+                  "elapsed_ms": 329
+                },
+                "protection": {
+                  "status": "passed",
+                  "elapsed_ms": 547
+                }
+              },
+              "generation_ms": 1253,
+              "status": "passed",
+              "stage": "protection"
+            }
+          ],
+          "sample_id": "path-traversal-positive",
+          "snapshot_sha256": {
+            "app.py": "92d4b252a99acaf9a14ec67e63b35fec6879c6cc6b5c053b132dd08392e1f4df"
+          },
+          "finding": {
+            "cwe_id": "CWE-22",
+            "path": "app.py",
+            "start_line": 11,
+            "end_line": 11,
+            "source": "semgrep"
+          },
+          "model": "deepseek-flash",
+          "candidate_attempt": 1
+        },
+        "validated_patch": {
+          "sha256": "c4fbfbac60d75e433fce722315d05eef6f9810d2e00f61df75877934213909f0",
+          "diff": "--- a/app.py\n+++ b/app.py\n@@ -1,11 +1,14 @@\n from pathlib import Path\n from typing import TYPE_CHECKING\n \n-from flask import Flask, request, send_file\n+from flask import Flask, request, send_file, send_from_directory\n \n app = Flask(__name__)\n+\n+REPORTS_DIR = Path(__file__).resolve().parent / \"reports\"\n \n if TYPE_CHECKING:\n     # Static review example only. The application exposes no download route.\n     def review_download():\n-        return send_file(Path(request.args.get(\"name\", \"\")))\n+        name = request.args.get(\"name\", \"\")\n+        return send_from_directory(REPORTS_DIR, name)\n"
+        }
+      },
+      "outcome": "validated"
+    },
+    {
+      "sample_id": "sql-injection-positive",
+      "cwe_id": "CWE-89",
+      "annotation": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "mode": "sast",
+      "input_origin": "detector",
+      "detection": {
+        "elapsed_ms": 1359,
+        "tokens": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "report": {
+          "schema_version": 1,
+          "scanned_files": [
+            "app.py"
+          ],
+          "findings": [
+            {
+              "cwe_id": "CWE-89",
+              "path": "app.py",
+              "start_line": 10,
+              "end_line": 10,
+              "source": "semgrep",
+              "rule_id": "python-sql-string-interpolation",
+              "message": "SQL 执行接口接收通过插值构成的语句，检查参数绑定。"
+            }
+          ]
+        },
+        "matching_finding_index": 0
+      },
+      "repair": {
+        "elapsed_ms": 1234,
+        "report": {
+          "schema_version": 1,
+          "status": "failed",
+          "prompt_version": "python-repair-v3",
+          "attempts": [
+            {
+              "number": 1,
+              "tokens": null,
+              "checks": {
+                "baseline": {
+                  "status": "not_run"
+                },
+                "apply": {
+                  "status": "not_run"
+                },
+                "syntax": {
+                  "status": "not_run"
+                },
+                "static": {
+                  "status": "not_run"
+                },
+                "behavior": {
+                  "status": "not_run"
+                },
+                "protection": {
+                  "status": "not_run"
+                }
+              },
+              "stage": "model",
+              "status": "failed",
+              "error": "模型返回了无效的 JSON。",
+              "generation_ms": 1232
+            }
+          ],
+          "sample_id": "sql-injection-positive",
+          "snapshot_sha256": {
+            "app.py": "7d621b5db7e318941993f8d11e30fa87f572cbd22bbb0d9d8adc1741b31e5348"
+          },
+          "finding": {
+            "cwe_id": "CWE-89",
+            "path": "app.py",
+            "start_line": 10,
+            "end_line": 10,
+            "source": "semgrep"
+          },
+          "model": "deepseek-flash",
+          "stage": "model"
+        },
+        "validated_patch": null
+      },
+      "outcome": "repair_failed"
+    },
+    {
+      "sample_id": "hardcoded-credential-positive",
+      "cwe_id": "CWE-798",
+      "annotation": {
+        "path": "app.py",
+        "start_line": 4,
+        "end_line": 4
+      },
+      "mode": "sast",
+      "input_origin": "detector",
+      "detection": {
+        "elapsed_ms": 1203,
+        "tokens": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "report": {
+          "schema_version": 1,
+          "scanned_files": [
+            "app.py"
+          ],
+          "findings": [
+            {
+              "cwe_id": "CWE-798",
+              "path": "app.py",
+              "start_line": 4,
+              "end_line": 4,
+              "source": "semgrep",
+              "rule_id": "python-hardcoded-credential",
+              "message": "凭据相关变量直接使用了非空字符串字面量。"
+            }
+          ]
+        },
+        "matching_finding_index": 0
+      },
+      "repair": {
+        "elapsed_ms": 3727,
+        "report": {
+          "schema_version": 1,
+          "status": "pending_review",
+          "prompt_version": "python-repair-v3",
+          "attempts": [
+            {
+              "number": 1,
+              "tokens": {
+                "prompt_tokens": 252,
+                "completion_tokens": 69,
+                "total_tokens": 321
+              },
+              "checks": {
+                "baseline": {
+                  "status": "passed",
+                  "elapsed_ms": 324
+                },
+                "apply": {
+                  "status": "passed",
+                  "elapsed_ms": 3
+                },
+                "syntax": {
+                  "status": "passed",
+                  "elapsed_ms": 0
+                },
+                "static": {
+                  "status": "passed",
+                  "elapsed_ms": 1548
+                },
+                "behavior": {
+                  "status": "passed",
+                  "elapsed_ms": 321
+                },
+                "protection": {
+                  "status": "passed",
+                  "elapsed_ms": 310
+                }
+              },
+              "generation_ms": 711,
+              "status": "passed",
+              "stage": "protection"
+            }
+          ],
+          "sample_id": "hardcoded-credential-positive",
+          "snapshot_sha256": {
+            "app.py": "951ed19633266391386a3b0e9956794955b986130e848dfd8cde29c99d43a658"
+          },
+          "finding": {
+            "cwe_id": "CWE-798",
+            "path": "app.py",
+            "start_line": 4,
+            "end_line": 4,
+            "source": "semgrep"
+          },
+          "model": "deepseek-flash",
+          "candidate_attempt": 1
+        },
+        "validated_patch": {
+          "sha256": "aa0d58698f737924ec57a658104d37064f4ddc317c44a0efe642a67e8bf25e1c",
+          "diff": "--- a/app.py\n+++ b/app.py\n@@ -1,7 +1,8 @@\n from flask import Flask\n+import os\n \n app = Flask(__name__)\n-api_token = \"course-fixture-placeholder\"\n+api_token = os.environ.get(\"APP_API_TOKEN\")\n \n \n @app.get(\"/health\")\n"
+        }
+      },
+      "outcome": "validated"
+    },
+    {
+      "sample_id": "path-traversal-positive",
+      "cwe_id": "CWE-22",
+      "annotation": {
+        "path": "app.py",
+        "start_line": 11,
+        "end_line": 11
+      },
+      "mode": "llm",
+      "input_origin": "detector",
+      "detection": {
+        "elapsed_ms": 597,
+        "tokens": {
+          "prompt_tokens": 371,
+          "completion_tokens": 38,
+          "total_tokens": 409
+        },
+        "report": {
+          "schema_version": 1,
+          "scanned_files": [
+            "app.py"
+          ],
+          "findings": [
+            {
+              "cwe_id": "CWE-22",
+              "path": "app.py",
+              "start_line": 9,
+              "end_line": 10,
+              "source": "llm",
+              "rule_id": "llm-source-review",
+              "message": "模型发现文件路径构造可能缺少目录范围约束。",
+              "evidence": [
+                {
+                  "source": "llm",
+                  "rule_id": "llm-source-review",
+                  "start_line": 9,
+                  "end_line": 10,
+                  "reason_code": "untrusted_path",
+                  "message": "模型指出外部输入参与了文件路径的构造。"
+                }
+              ]
+            }
+          ]
+        },
+        "matching_finding_index": null
+      },
+      "repair": null,
+      "outcome": "missed"
+    },
+    {
+      "sample_id": "sql-injection-positive",
+      "cwe_id": "CWE-89",
+      "annotation": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "mode": "llm",
+      "input_origin": "detector",
+      "detection": {
+        "elapsed_ms": 727,
+        "tokens": {
+          "prompt_tokens": 366,
+          "completion_tokens": 37,
+          "total_tokens": 403
+        },
+        "report": {
+          "schema_version": 1,
+          "scanned_files": [
+            "app.py"
+          ],
+          "findings": [
+            {
+              "cwe_id": "CWE-89",
+              "path": "app.py",
+              "start_line": 8,
+              "end_line": 9,
+              "source": "llm",
+              "rule_id": "llm-source-review",
+              "message": "模型发现 SQL 执行可能缺少参数绑定。",
+              "evidence": [
+                {
+                  "source": "llm",
+                  "rule_id": "llm-source-review",
+                  "start_line": 8,
+                  "end_line": 9,
+                  "reason_code": "sql_interpolation",
+                  "message": "模型指出外部数据经字符串插值进入 SQL 语句。"
+                }
+              ]
+            }
+          ]
+        },
+        "matching_finding_index": null
+      },
+      "repair": null,
+      "outcome": "missed"
+    },
+    {
+      "sample_id": "hardcoded-credential-positive",
+      "cwe_id": "CWE-798",
+      "annotation": {
+        "path": "app.py",
+        "start_line": 4,
+        "end_line": 4
+      },
+      "mode": "llm",
+      "input_origin": "detector",
+      "detection": {
+        "elapsed_ms": 1196,
+        "tokens": {
+          "prompt_tokens": 339,
+          "completion_tokens": 48,
+          "total_tokens": 387
+        },
+        "report": {
+          "schema_version": 1,
+          "scanned_files": [
+            "app.py"
+          ],
+          "findings": [
+            {
+              "cwe_id": "CWE-798",
+              "path": "app.py",
+              "start_line": 4,
+              "end_line": 4,
+              "source": "llm",
+              "rule_id": "llm-source-review",
+              "message": "模型发现凭据变量可能使用了字符串字面量。",
+              "evidence": [
+                {
+                  "source": "llm",
+                  "rule_id": "llm-source-review",
+                  "start_line": 4,
+                  "end_line": 4,
+                  "reason_code": "literal_credential",
+                  "message": "模型指出凭据变量直接使用了字面量。"
+                }
+              ]
+            }
+          ]
+        },
+        "matching_finding_index": 0
+      },
+      "repair": {
+        "elapsed_ms": 3905,
+        "report": {
+          "schema_version": 1,
+          "status": "pending_review",
+          "prompt_version": "python-repair-v3",
+          "attempts": [
+            {
+              "number": 1,
+              "tokens": {
+                "prompt_tokens": 251,
+                "completion_tokens": 70,
+                "total_tokens": 321
+              },
+              "checks": {
+                "baseline": {
+                  "status": "passed",
+                  "elapsed_ms": 352
+                },
+                "apply": {
+                  "status": "passed",
+                  "elapsed_ms": 1
+                },
+                "syntax": {
+                  "status": "passed",
+                  "elapsed_ms": 0
+                },
+                "static": {
+                  "status": "passed",
+                  "elapsed_ms": 1559
+                },
+                "behavior": {
+                  "status": "passed",
+                  "elapsed_ms": 344
+                },
+                "protection": {
+                  "status": "passed",
+                  "elapsed_ms": 324
+                }
+              },
+              "generation_ms": 838,
+              "status": "passed",
+              "stage": "protection"
+            }
+          ],
+          "sample_id": "hardcoded-credential-positive",
+          "snapshot_sha256": {
+            "app.py": "951ed19633266391386a3b0e9956794955b986130e848dfd8cde29c99d43a658"
+          },
+          "finding": {
+            "cwe_id": "CWE-798",
+            "path": "app.py",
+            "start_line": 4,
+            "end_line": 4,
+            "source": "llm"
+          },
+          "model": "deepseek-flash",
+          "candidate_attempt": 1
+        },
+        "validated_patch": {
+          "sha256": "3cd3ec428beec8981816b78870c88d636a0fb5a628572ff0aa0cc2bb6bc0e3eb",
+          "diff": "--- a/app.py\n+++ b/app.py\n@@ -1,7 +1,9 @@\n from flask import Flask\n+import os\n \n app = Flask(__name__)\n-api_token = \"course-fixture-placeholder\"\n+\n+api_token = os.environ.get(\"APP_API_TOKEN\")\n \n \n @app.get(\"/health\")\n"
+        }
+      },
+      "outcome": "validated"
+    },
+    {
+      "sample_id": "path-traversal-positive",
+      "cwe_id": "CWE-22",
+      "annotation": {
+        "path": "app.py",
+        "start_line": 11,
+        "end_line": 11
+      },
+      "mode": "hybrid",
+      "input_origin": "detector",
+      "detection": {
+        "elapsed_ms": 1920,
+        "tokens": {
+          "prompt_tokens": 451,
+          "completion_tokens": 38,
+          "total_tokens": 489
+        },
+        "report": {
+          "schema_version": 1,
+          "scanned_files": [
+            "app.py"
+          ],
+          "findings": [
+            {
+              "cwe_id": "CWE-22",
+              "path": "app.py",
+              "start_line": 11,
+              "end_line": 11,
+              "source": "semgrep",
+              "rule_id": "flask-untrusted-file-path",
+              "message": "文件响应使用查询参数直接构造的路径，检查目录范围约束。",
+              "sources": [
+                "semgrep",
+                "llm"
+              ],
+              "evidence": [
+                {
+                  "source": "semgrep",
+                  "rule_id": "flask-untrusted-file-path",
+                  "message": "文件响应使用查询参数直接构造的路径，检查目录范围约束。",
+                  "start_line": 11,
+                  "end_line": 11
+                },
+                {
+                  "source": "llm",
+                  "rule_id": "llm-source-review",
+                  "start_line": 11,
+                  "end_line": 11,
+                  "reason_code": "untrusted_path",
+                  "message": "模型指出外部输入参与了文件路径的构造。"
+                }
+              ]
+            }
+          ]
+        },
+        "matching_finding_index": 0
+      },
+      "repair": {
+        "elapsed_ms": 4280,
+        "report": {
+          "schema_version": 1,
+          "status": "pending_review",
+          "prompt_version": "python-repair-v3",
+          "attempts": [
+            {
+              "number": 1,
+              "tokens": {
+                "prompt_tokens": 303,
+                "completion_tokens": 100,
+                "total_tokens": 403
+              },
+              "checks": {
+                "baseline": {
+                  "status": "passed",
+                  "elapsed_ms": 320
+                },
+                "apply": {
+                  "status": "passed",
+                  "elapsed_ms": 2
+                },
+                "syntax": {
+                  "status": "passed",
+                  "elapsed_ms": 0
+                },
+                "static": {
+                  "status": "passed",
+                  "elapsed_ms": 1527
+                },
+                "behavior": {
+                  "status": "passed",
+                  "elapsed_ms": 321
+                },
+                "protection": {
+                  "status": "passed",
+                  "elapsed_ms": 313
+                }
+              },
+              "generation_ms": 1304,
+              "status": "passed",
+              "stage": "protection"
+            }
+          ],
+          "sample_id": "path-traversal-positive",
+          "snapshot_sha256": {
+            "app.py": "92d4b252a99acaf9a14ec67e63b35fec6879c6cc6b5c053b132dd08392e1f4df"
+          },
+          "finding": {
+            "cwe_id": "CWE-22",
+            "path": "app.py",
+            "start_line": 11,
+            "end_line": 11,
+            "source": "semgrep",
+            "sources": [
+              "semgrep",
+              "llm"
+            ]
+          },
+          "model": "deepseek-flash",
+          "candidate_attempt": 1
+        },
+        "validated_patch": {
+          "sha256": "89e4fad66abde327216f8b4016e1a3a65627dc4c51754e73c40454468aeaccb8",
+          "diff": "--- a/app.py\n+++ b/app.py\n@@ -1,11 +1,11 @@\n from pathlib import Path\n from typing import TYPE_CHECKING\n \n-from flask import Flask, request, send_file\n+from flask import Flask, request, send_from_directory\n \n app = Flask(__name__)\n \n if TYPE_CHECKING:\n     # Static review example only. The application exposes no download route.\n     def review_download():\n-        return send_file(Path(request.args.get(\"name\", \"\")))\n+        return send_from_directory(\"reports\", Path(request.args.get(\"name\", \"\")).name)\n"
+        }
+      },
+      "outcome": "validated"
+    },
+    {
+      "sample_id": "sql-injection-positive",
+      "cwe_id": "CWE-89",
+      "annotation": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "mode": "hybrid",
+      "input_origin": "detector",
+      "detection": {
+        "elapsed_ms": 2142,
+        "tokens": {
+          "prompt_tokens": 445,
+          "completion_tokens": 47,
+          "total_tokens": 492
+        },
+        "report": {
+          "schema_version": 1,
+          "scanned_files": [
+            "app.py"
+          ],
+          "findings": [
+            {
+              "cwe_id": "CWE-89",
+              "path": "app.py",
+              "start_line": 10,
+              "end_line": 10,
+              "source": "semgrep",
+              "rule_id": "python-sql-string-interpolation",
+              "message": "SQL 执行接口接收通过插值构成的语句，检查参数绑定。",
+              "sources": [
+                "semgrep",
+                "llm"
+              ],
+              "evidence": [
+                {
+                  "source": "semgrep",
+                  "rule_id": "python-sql-string-interpolation",
+                  "message": "SQL 执行接口接收通过插值构成的语句，检查参数绑定。",
+                  "start_line": 10,
+                  "end_line": 10
+                },
+                {
+                  "source": "llm",
+                  "rule_id": "llm-source-review",
+                  "start_line": 10,
+                  "end_line": 10,
+                  "reason_code": "sql_interpolation",
+                  "message": "模型指出外部数据经字符串插值进入 SQL 语句。"
+                }
+              ]
+            }
+          ]
+        },
+        "matching_finding_index": 0
+      },
+      "repair": {
+        "elapsed_ms": 4169,
+        "report": {
+          "schema_version": 1,
+          "status": "pending_review",
+          "prompt_version": "python-repair-v3",
+          "attempts": [
+            {
+              "number": 1,
+              "tokens": {
+                "prompt_tokens": 297,
+                "completion_tokens": 93,
+                "total_tokens": 390
+              },
+              "checks": {
+                "baseline": {
+                  "status": "passed",
+                  "elapsed_ms": 325
+                },
+                "apply": {
+                  "status": "passed",
+                  "elapsed_ms": 2
+                },
+                "syntax": {
+                  "status": "passed",
+                  "elapsed_ms": 0
+                },
+                "static": {
+                  "status": "passed",
+                  "elapsed_ms": 1567
+                },
+                "behavior": {
+                  "status": "passed",
+                  "elapsed_ms": 339
+                },
+                "protection": {
+                  "status": "passed",
+                  "elapsed_ms": 330
+                }
+              },
+              "generation_ms": 1122,
+              "status": "passed",
+              "stage": "protection"
+            }
+          ],
+          "sample_id": "sql-injection-positive",
+          "snapshot_sha256": {
+            "app.py": "7d621b5db7e318941993f8d11e30fa87f572cbd22bbb0d9d8adc1741b31e5348"
+          },
+          "finding": {
+            "cwe_id": "CWE-89",
+            "path": "app.py",
+            "start_line": 10,
+            "end_line": 10,
+            "source": "semgrep",
+            "sources": [
+              "semgrep",
+              "llm"
+            ]
+          },
+          "model": "deepseek-flash",
+          "candidate_attempt": 1
+        },
+        "validated_patch": {
+          "sha256": "8f43215a493fa3c14cccd95a003d3aa6775ce842e938117e4a795e620396b785",
+          "diff": "--- a/app.py\n+++ b/app.py\n@@ -7,4 +7,4 @@\n if TYPE_CHECKING:\n     # Static review example only. The application exposes no database route.\n     def review_query(cursor, account_name):\n-        return cursor.execute(f\"SELECT id FROM accounts WHERE name = '{account_name}'\")\n+        return cursor.execute(\"SELECT id FROM accounts WHERE name = ?\", (account_name,))\n"
+        }
+      },
+      "outcome": "validated"
+    },
+    {
+      "sample_id": "hardcoded-credential-positive",
+      "cwe_id": "CWE-798",
+      "annotation": {
+        "path": "app.py",
+        "start_line": 4,
+        "end_line": 4
+      },
+      "mode": "hybrid",
+      "input_origin": "detector",
+      "detection": {
+        "elapsed_ms": 2116,
+        "tokens": {
+          "prompt_tokens": 417,
+          "completion_tokens": 48,
+          "total_tokens": 465
+        },
+        "report": {
+          "schema_version": 1,
+          "scanned_files": [
+            "app.py"
+          ],
+          "findings": [
+            {
+              "cwe_id": "CWE-798",
+              "path": "app.py",
+              "start_line": 4,
+              "end_line": 4,
+              "source": "semgrep",
+              "rule_id": "python-hardcoded-credential",
+              "message": "凭据相关变量直接使用了非空字符串字面量。",
+              "sources": [
+                "semgrep",
+                "llm"
+              ],
+              "evidence": [
+                {
+                  "source": "semgrep",
+                  "rule_id": "python-hardcoded-credential",
+                  "message": "凭据相关变量直接使用了非空字符串字面量。",
+                  "start_line": 4,
+                  "end_line": 4
+                },
+                {
+                  "source": "llm",
+                  "rule_id": "llm-source-review",
+                  "start_line": 4,
+                  "end_line": 4,
+                  "reason_code": "literal_credential",
+                  "message": "模型指出凭据变量直接使用了字面量。"
+                }
+              ]
+            }
+          ]
+        },
+        "matching_finding_index": 0
+      },
+      "repair": {
+        "elapsed_ms": 3571,
+        "report": {
+          "schema_version": 1,
+          "status": "pending_review",
+          "prompt_version": "python-repair-v3",
+          "attempts": [
+            {
+              "number": 1,
+              "tokens": {
+                "prompt_tokens": 266,
+                "completion_tokens": 69,
+                "total_tokens": 335
+              },
+              "checks": {
+                "baseline": {
+                  "status": "passed",
+                  "elapsed_ms": 333
+                },
+                "apply": {
+                  "status": "passed",
+                  "elapsed_ms": 2
+                },
+                "syntax": {
+                  "status": "passed",
+                  "elapsed_ms": 0
+                },
+                "static": {
+                  "status": "passed",
+                  "elapsed_ms": 1492
+                },
+                "behavior": {
+                  "status": "passed",
+                  "elapsed_ms": 333
+                },
+                "protection": {
+                  "status": "passed",
+                  "elapsed_ms": 315
+                }
+              },
+              "generation_ms": 647,
+              "status": "passed",
+              "stage": "protection"
+            }
+          ],
+          "sample_id": "hardcoded-credential-positive",
+          "snapshot_sha256": {
+            "app.py": "951ed19633266391386a3b0e9956794955b986130e848dfd8cde29c99d43a658"
+          },
+          "finding": {
+            "cwe_id": "CWE-798",
+            "path": "app.py",
+            "start_line": 4,
+            "end_line": 4,
+            "source": "semgrep",
+            "sources": [
+              "semgrep",
+              "llm"
+            ]
+          },
+          "model": "deepseek-flash",
+          "candidate_attempt": 1
+        },
+        "validated_patch": {
+          "sha256": "aa0d58698f737924ec57a658104d37064f4ddc317c44a0efe642a67e8bf25e1c",
+          "diff": "--- a/app.py\n+++ b/app.py\n@@ -1,7 +1,8 @@\n from flask import Flask\n+import os\n \n app = Flask(__name__)\n-api_token = \"course-fixture-placeholder\"\n+api_token = os.environ.get(\"APP_API_TOKEN\")\n \n \n @app.get(\"/health\")\n"
+        }
+      },
+      "outcome": "validated"
+    }
+  ],
+  "summary": {
+    "fixed_input": {
+      "planned": 3,
+      "recorded": 3,
+      "started_repair": 3,
+      "validated": 3,
+      "repair_failed": 0,
+      "missed": 0,
+      "detection_failed": 0,
+      "validated_per_planned": 1.0,
+      "repair_failure_stages": {},
+      "patch_attempts": 3,
+      "behavior": {
+        "reached": 3,
+        "passed": 3,
+        "timed_out": 0,
+        "pass_rate": 1.0
+      },
+      "mean_detection_ms": null,
+      "mean_repair_ms": 4041.33,
+      "detection_tokens": {
+        "prompt_tokens": {
+          "total": null,
+          "records": 0
+        },
+        "completion_tokens": {
+          "total": null,
+          "records": 0
+        },
+        "total_tokens": {
+          "total": null,
+          "records": 0
+        }
+      },
+      "repair_tokens": {
+        "prompt_tokens": {
+          "total": 824,
+          "records": 3
+        },
+        "completion_tokens": {
+          "total": 267,
+          "records": 3
+        },
+        "total_tokens": {
+          "total": 1091,
+          "records": 3
+        }
+      }
+    },
+    "sast": {
+      "planned": 3,
+      "recorded": 3,
+      "started_repair": 3,
+      "validated": 2,
+      "repair_failed": 1,
+      "missed": 0,
+      "detection_failed": 0,
+      "validated_per_planned": 0.6666666666666666,
+      "repair_failure_stages": {
+        "model": 1
+      },
+      "patch_attempts": 3,
+      "behavior": {
+        "reached": 2,
+        "passed": 2,
+        "timed_out": 0,
+        "pass_rate": 1.0
+      },
+      "mean_detection_ms": 1431.33,
+      "mean_repair_ms": 3414.33,
+      "detection_tokens": {
+        "prompt_tokens": {
+          "total": 0,
+          "records": 3
+        },
+        "completion_tokens": {
+          "total": 0,
+          "records": 3
+        },
+        "total_tokens": {
+          "total": 0,
+          "records": 3
+        }
+      },
+      "repair_tokens": {
+        "prompt_tokens": {
+          "total": 541,
+          "records": 2
+        },
+        "completion_tokens": {
+          "total": 197,
+          "records": 2
+        },
+        "total_tokens": {
+          "total": 738,
+          "records": 2
+        }
+      }
+    },
+    "llm": {
+      "planned": 3,
+      "recorded": 3,
+      "started_repair": 1,
+      "validated": 1,
+      "repair_failed": 0,
+      "missed": 2,
+      "detection_failed": 0,
+      "validated_per_planned": 0.3333333333333333,
+      "repair_failure_stages": {},
+      "patch_attempts": 1,
+      "behavior": {
+        "reached": 1,
+        "passed": 1,
+        "timed_out": 0,
+        "pass_rate": 1.0
+      },
+      "mean_detection_ms": 840,
+      "mean_repair_ms": 3905,
+      "detection_tokens": {
+        "prompt_tokens": {
+          "total": 1076,
+          "records": 3
+        },
+        "completion_tokens": {
+          "total": 123,
+          "records": 3
+        },
+        "total_tokens": {
+          "total": 1199,
+          "records": 3
+        }
+      },
+      "repair_tokens": {
+        "prompt_tokens": {
+          "total": 251,
+          "records": 1
+        },
+        "completion_tokens": {
+          "total": 70,
+          "records": 1
+        },
+        "total_tokens": {
+          "total": 321,
+          "records": 1
+        }
+      }
+    },
+    "hybrid": {
+      "planned": 3,
+      "recorded": 3,
+      "started_repair": 3,
+      "validated": 3,
+      "repair_failed": 0,
+      "missed": 0,
+      "detection_failed": 0,
+      "validated_per_planned": 1.0,
+      "repair_failure_stages": {},
+      "patch_attempts": 3,
+      "behavior": {
+        "reached": 3,
+        "passed": 3,
+        "timed_out": 0,
+        "pass_rate": 1.0
+      },
+      "mean_detection_ms": 2059.33,
+      "mean_repair_ms": 4006.67,
+      "detection_tokens": {
+        "prompt_tokens": {
+          "total": 1313,
+          "records": 3
+        },
+        "completion_tokens": {
+          "total": 133,
+          "records": 3
+        },
+        "total_tokens": {
+          "total": 1446,
+          "records": 3
+        }
+      },
+      "repair_tokens": {
+        "prompt_tokens": {
+          "total": 866,
+          "records": 3
+        },
+        "completion_tokens": {
+          "total": 262,
+          "records": 3
+        },
+        "total_tokens": {
+          "total": 1128,
+          "records": 3
+        }
+      }
+    }
+  }
+}
