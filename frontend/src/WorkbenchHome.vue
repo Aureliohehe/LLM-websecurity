@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import {
   ArrowDown,
   ArrowRight,
@@ -11,8 +11,9 @@ import {
   ScanLine,
   Upload,
 } from '@lucide/vue'
-import type { Mode, Sample, Summary } from './api'
-import { configuredSource, taskLabel, timeLabel } from './presentation'
+import { api, type Finding, type Mode, type Sample, type Summary } from './api'
+import PatchDiff from './PatchDiff.vue'
+import { configuredSource, locationOf, sourceLabel, taskLabel, timeLabel } from './presentation'
 
 const props = defineProps<{
   tasks: Summary[]
@@ -26,10 +27,22 @@ const emit = defineEmits<{
   upload: []
   quick: [sampleId: string]
   showTasks: [filter: string]
+  showPatches: []
   openTask: [id: string, panel?: 'evidence' | 'diff']
 }>()
 
-const preview = ref<'source' | 'patch'>('source')
+const preview = ref<'source' | 'evidence' | 'patch'>('source')
+const record = ref<{ finding: Finding; lines: string[]; patch: string } | null>(null)
+const loadingPreview = ref(true)
+onMounted(async () => {
+  try {
+    record.value = await api('/workbench-preview')
+  } catch {
+    // The other workbench actions can be used without archived preview data.
+  } finally {
+    loadingPreview.value = false
+  }
+})
 const featured = computed(() => props.samples.find(({ id }) => id === 'hardcoded-credential-positive'))
 const recent = computed(() => props.tasks.slice(0, 3))
 const pending = computed(() => props.tasks.filter((task) => task.pending_reviews > 0))
@@ -76,7 +89,7 @@ function taskStatus(task: Summary) {
         </p>
         <div class="workbench-hero-actions">
           <button class="button primary" :disabled="!samples.length" @click="emit('configure')">
-            开始安全审查 <ArrowRight :size="16" aria-hidden="true" />
+            选择课程样本 <ArrowRight :size="16" aria-hidden="true" />
           </button>
           <button class="button" :disabled="connection === 'offline' || busy" @click="emit('upload')">
             <Upload :size="16" aria-hidden="true" /> 上传代码
@@ -89,33 +102,31 @@ function taskStatus(task: Summary) {
 
       <figure class="workbench-preview" aria-labelledby="preview-file">
         <div class="preview-toolbar">
-          <span id="preview-file" class="mono"><FileCode2 :size="15" aria-hidden="true" /> config.py</span>
-          <div class="preview-switch" aria-label="示例代码视图">
-            <button :aria-pressed="preview === 'source'" @click="preview = 'source'">源码</button>
-            <button :aria-pressed="preview === 'patch'" @click="preview = 'patch'">修复示例</button>
+          <span id="preview-file" class="mono"><FileCode2 :size="15" aria-hidden="true" /> {{ record ? record.finding.path : '课程样本' }}</span>
+          <div v-if="record" class="preview-switch" aria-label="课程样本预览">
+            <button :aria-pressed="preview === 'source'" @click="preview = 'source'">原始代码</button>
+            <button :aria-pressed="preview === 'evidence'" @click="preview = 'evidence'">检测证据</button>
+            <button :aria-pressed="preview === 'patch'" @click="preview = 'patch'">候选修复</button>
           </div>
         </div>
-        <ol class="preview-code mono" aria-label="硬编码凭据静态示例">
-          <li>
-            <code><span class="code-keyword">import</span> os</code>
-          </li>
-          <li>
-            <code>DB_HOST = <span class="code-string">"localhost"</span></code>
-          </li>
-          <li v-if="preview === 'source'" class="code-finding">
-            <code>PASSWORD = <span>"example"</span></code>
-          </li>
-          <li v-else class="code-patch">
-            <code>PASSWORD = os.getenv(<span class="code-string">"APP_PASSWORD"</span>)</code>
-          </li>
+        <ol v-if="record && preview === 'source'" class="preview-code mono" aria-label="课程样本原始代码">
+          <li v-for="(line, index) in record.lines" :key="index" :class="{
+            'code-finding': index + 1 >= record.finding.start_line && index + 1 <= record.finding.end_line,
+          }"><code>{{ line || ' ' }}</code></li>
         </ol>
-        <div class="preview-evidence">
-          <span class="preview-cwe mono">CWE-798</span>
-          <div>
-            <strong>{{ preview === 'source' ? '硬编码凭据' : '改为从环境变量读取' }}</strong>
-            <p>
-              {{ preview === 'source' ? '第 3 行直接给密码变量赋了字符串。' : '将凭据读取交给部署环境。' }}
-            </p>
+        <div v-else-if="record && preview === 'evidence'" class="preview-details">
+          <div v-for="entry in record.finding.evidence" :key="entry.source + entry.start_line">
+            <strong>{{ sourceLabel(entry.source) }}</strong>
+            <span class="mono">{{ locationOf({ ...entry, path: record.finding.path }) }}</span>
+            <p v-if="entry.message">{{ entry.message }}</p>
+          </div>
+        </div>
+        <PatchDiff v-else-if="record" :patch="record.patch" />
+        <div v-else class="preview-placeholder" role="status">{{ loadingPreview ? '正在读取样本预览' : '样本预览暂不可用' }}</div>
+        <div v-if="record" class="preview-evidence">
+          <span class="preview-cwe mono">{{ record.finding.cwe_id }}</span>
+          <div><strong>硬编码凭据</strong>
+            <p>{{ preview === 'patch' ? '已通过隔离验证并批准' : '课程样本 · 归档运行' }}</p>
           </div>
         </div>
       </figure>
@@ -166,21 +177,12 @@ function taskStatus(task: Summary) {
           </button>
         </div>
         <div v-if="pending.length" class="workbench-pending">
-          <button class="pending-task" @click="emit('openTask', pending[0].id, 'diff')">
+          <button class="pending-task" @click="emit('showPatches')">
             <span
               ><strong>待审核补丁</strong
-              ><small
-                >{{ taskLabel(pending[0]) }} · {{ pending[0].pending_reviews }} 项待审</small
-              ></span
+              ><small>{{ pending.reduce((sum, task) => sum + task.pending_reviews, 0) }} 项待审</small></span
             >
             <span class="continue-label">继续审核 <ArrowRight :size="14" aria-hidden="true" /></span>
-          </button>
-          <button
-            v-if="pending.length > 1"
-            class="workbench-link all-pending"
-            @click="emit('showTasks', 'review')"
-          >
-            查看全部待审核任务
           </button>
         </div>
         <ul v-if="recent.length" class="recent-list">

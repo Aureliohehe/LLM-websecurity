@@ -293,6 +293,93 @@ def test_legacy_reports_get_cwe_severity_and_task_uses_highest_known_rating(tmp_
             ]
 
 
+def test_workbench_catalogs_settings_and_approved_download(tmp_path, model_transport):
+    database = tmp_path / "workbench.sqlite3"
+    requests = []
+
+    def respond(request):
+        requests.append(request)
+        return model_transport.handle_request(request)
+
+    def validate(_sources, _patch, _finding):
+        return Verification("passed", "protection", checks={stage: {"status": "passed"} for stage in STAGES})
+
+    with TestClient(create_app(database, transport=httpx.MockTransport(respond), validate=validate),
+                    base_url="http://localhost") as client:
+        preview = client.get("/api/workbench-preview").json()
+        assert preview["finding"]["cwe_id"] == "CWE-798"
+        assert "course-fixture-placeholder" not in json.dumps(preview)
+        archive = client.get("/api/evaluation/archive").json()
+        assert archive["detection"]["summary"]["hybrid"]["total"] == 36
+        assert client.get("/api/evaluation/report/frozen").json()["split"] == "evaluation"
+        settings = client.get("/api/settings").json()
+        assert len(settings["rules"]) == 6
+
+        saved = client.put("/api/settings", json={
+            "default_mode": "sast", "report_cwes": ["CWE-798"],
+            "model_override": {
+                "base_url": "https://local-profile.example.test/v1", "model": "session-model",
+                "api_key": "session-only-placeholder", "max_tokens": 1024,
+            },
+        })
+        assert saved.status_code == 200 and "session-only-placeholder" not in saved.text
+        assert saved.json()["model"]["key_configured"]
+        assert client.put("/api/settings", json={
+            "default_mode": "sast", "report_cwes": ["CWE-798"],
+            "model_override": {"base_url": "https://different.example.test", "model": "other"},
+        }).status_code == 400
+        scan = _scan(client, mode="llm")
+        (finding,) = client.get("/api/findings").json()
+        assert finding["task_id"] == scan["id"] and finding["id"] == 1 and finding["latest_repair"] is None
+        assert scan["metadata"]["report_cwes"] == ["CWE-798"]
+        repair_id = _repair(client, scan).json()["id"]
+        _wait(client, f"/api/repairs/{repair_id}")
+        (candidate,) = client.get("/api/repairs").json()
+        assert candidate["id"] == repair_id and candidate["finding"]["cwe_id"] == "CWE-798"
+        assert client.get(f"/api/repairs/{repair_id}/patch").status_code == 409
+        assert client.put(f"/api/repairs/{repair_id}/review", json={"decision": "approved"}).status_code == 200
+        assert client.get("/api/findings").json()[0]["latest_repair"]["review"] == "approved"
+        assert client.get(f"/api/repairs/{repair_id}/patch").status_code == 200
+
+        scope = client.put("/api/settings", json={"default_mode": "sast", "report_cwes": ["CWE-22"]})
+        assert scope.status_code == 200
+        filtered = _scan(client, mode="llm")
+        assert filtered["status"] == "succeeded" and filtered["findings"] == []
+        assert len(client.get("/api/findings").json()) == 1
+    assert all(request.url.host == "local-profile.example.test" for request in requests)
+    assert all(json.loads(request.content)["max_tokens"] == 1024 for request in requests)
+
+    with TestClient(create_app(database), base_url="http://localhost") as client:
+        settings = client.get("/api/settings").json()
+        assert settings["default_mode"] == "sast" and settings["report_cwes"] == ["CWE-22"]
+        assert settings["model"]["source"] == "environment"
+
+
+def test_development_evaluation_is_queued_once_and_persists(tmp_path, model_transport, monkeypatch):
+    started, release = Event(), Event()
+    database = tmp_path / "evaluation.sqlite3"
+
+    def evaluate(*, client):
+        started.set()
+        assert release.wait(5)
+        return {"split": "development", "summary": {}}
+
+    monkeypatch.setattr("llm_web.jobs.evaluate", evaluate)
+    with TestClient(create_app(database, transport=model_transport), base_url="http://localhost") as client:
+        assert client.get("/api/evaluation/runs").json() is None
+        response = client.post("/api/evaluation/runs", json={})
+        assert response.status_code == 202
+        try:
+            assert started.wait(5)
+            assert client.post("/api/evaluation/runs", json={}).status_code == 409
+        finally:
+            release.set()
+        run = _wait(client, "/api/evaluation/runs")
+        assert run["status"] == "succeeded" and run["id"] == response.json()["id"]
+    with TestClient(create_app(database), base_url="http://localhost") as client:
+        assert client.get("/api/evaluation/report/development").json()["split"] == "development"
+
+
 def test_repair_deduplicates_and_review_gates_exact_patch_download(tmp_path, model_transport):
     verifying, release = Event(), Event()
 

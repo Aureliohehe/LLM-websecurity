@@ -43,6 +43,14 @@ export interface Finding {
   repairable: boolean
 }
 
+export interface CatalogFinding extends Finding {
+  task_id: string
+  sample_id: string
+  upload_name?: string | null
+  created_at: string
+  latest_repair: Pick<Repair, 'id' | 'status' | 'review'> | null
+}
+
 interface FindingEvidence {
   source: string
   start_line: number
@@ -67,7 +75,12 @@ export interface Scan extends Job {
   findings: Finding[]
   repairs: Repair[]
   scanned_files: string[]
-  metadata: { elapsed_ms?: number; model?: string | null; tokens?: Record<string, number> } | null
+  metadata: {
+    elapsed_ms?: number
+    model?: string | null
+    tokens?: Record<string, number>
+    report_cwes?: string[] | null
+  } | null
 }
 
 interface Attempt {
@@ -82,6 +95,80 @@ interface Attempt {
 export interface RepairDetail extends Repair {
   patch: string | null
   report: { attempts: Attempt[]; model?: string } | null
+}
+
+export interface CatalogRepair extends Repair {
+  finding: Finding | null
+}
+
+export interface EvaluationMetrics {
+  planned: number
+  scored: number
+  coverage: number | null
+  precision: number | null
+  recall: number | null
+  f1: number | null
+  mean_elapsed_ms: number | null
+  token_usage: { total_tokens: { total: number | null; runs: number } }
+}
+
+export interface EvaluationCounts {
+  TP: number
+  FP: number
+  TN: number
+  FN: number
+  failed: number
+  total: number
+}
+
+export interface EvaluationReport {
+  summary: Record<Mode, EvaluationCounts>
+  metrics: Record<Mode, EvaluationMetrics>
+  by_cwe: Record<Mode, Record<string, EvaluationCounts & EvaluationMetrics>>
+  common_success: {
+    planned_samples: number
+    scored_samples: number
+    by_mode: Record<Mode, EvaluationCounts & EvaluationMetrics>
+  } | null
+}
+
+export interface EvaluationRun {
+  id: string
+  status: Status
+  created_at: string
+  finished_at: string | null
+  report: EvaluationReport | null
+  error: string | null
+}
+
+export interface EvaluationArchive {
+  detection: EvaluationReport
+  repairs: Record<Mode | 'fixed_input', {
+    planned: number
+    started_repair: number
+    validated: number
+    missed: number
+    detection_failed: number
+    mean_repair_ms: number | null
+  }>
+}
+
+export type Theme = 'light' | 'dark'
+
+export interface WorkbenchSettings {
+  default_mode: Mode
+  report_cwes: string[]
+  rules: { id: string; cwe_id: string; message: string }[]
+  model: {
+    base_url: string
+    name: string
+    max_tokens: number | null
+    key_configured: boolean
+    source: 'environment' | 'session'
+    error: string | null
+  }
+  scan_timeout: number
+  model_timeout: number
 }
 
 export async function api<T>(path: string, body?: object, method = 'POST'): Promise<T> {

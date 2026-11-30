@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
   ArrowDownToLine,
   ArrowLeft,
   Check,
-  ChevronDown,
   ChevronRight,
   CircleAlert,
   CodeXml,
@@ -13,20 +12,28 @@ import {
   GitPullRequest,
   ListChecks,
   LoaderCircle,
+  Moon,
   Plus,
   ScanLine,
   Search,
   ShieldCheck,
+  Settings,
+  Sun,
   X,
 } from '@lucide/vue'
 import PatchDiff from './PatchDiff.vue'
+import FindingEvidence from './FindingEvidence.vue'
+import ValidationChecks from './ValidationChecks.vue'
 import WorkbenchHome from './WorkbenchHome.vue'
-import { configuredSource, sampleLabel, taskLabel, timeLabel } from './presentation'
+import FindingsCenter from './FindingsCenter.vue'
+import PatchesCenter from './PatchesCenter.vue'
+import EvaluationPage from './EvaluationPage.vue'
+import SettingsPage from './SettingsPage.vue'
+import { active, configuredSource, locationOf, reviewLabel, sampleLabel, severityLabel, sourceLabel, sourcesOf, stageLabel, statusLabel, taskLabel, timeLabel } from './presentation'
 import {
   api,
   type Decision,
   type Finding,
-  type FindingContext,
   type Job,
   type Mode,
   type Repair,
@@ -34,42 +41,24 @@ import {
   type Sample,
   type Scan,
   type Summary,
+  type Theme,
+  type WorkbenchSettings,
 } from './api'
+
+const navigation = [
+  { id: 'home', label: '工作台' },
+  { id: 'tasks', label: '扫描任务' },
+  { id: 'findings', label: '漏洞中心' },
+  { id: 'patches', label: '补丁审查' },
+  { id: 'evaluation', label: '实验评估' },
+] as const
+type RootView = typeof navigation[number]['id'] | 'settings'
 
 const modes = [
   { id: 'sast', label: '静态扫描', detail: 'Semgrep 规则', icon: ScanLine },
   { id: 'llm', label: '模型审查', detail: 'LLM 分析', icon: CodeXml },
   { id: 'hybrid', label: '混合检测', detail: '规则与模型融合', icon: GitPullRequest },
 ] as const
-const statuses: Record<string, string> = {
-  queued: '排队中',
-  running: '执行中',
-  succeeded: '已完成',
-  failed: '失败',
-  approved: '已批准',
-  rejected: '已拒绝',
-  passed: '通过',
-  timeout: '超时',
-  not_run: '未执行',
-  error: '错误',
-}
-const stages: Record<string, string> = {
-  preprocess: '预处理',
-  sast: '静态扫描',
-  llm: '模型审查',
-  input: '输入检查',
-  model: '模型请求',
-  candidate: '候选补丁',
-  baseline: '业务基线',
-  apply: '补丁应用',
-  syntax: 'Python 语法',
-  static: 'Semgrep 复检',
-  behavior: '业务回归',
-  protection: '防护断言',
-  infrastructure: '验证环境',
-  interrupted: '任务中断',
-  internal: '内部错误',
-}
 const filters = [
   { id: 'all', label: '全部' },
   { id: 'active', label: '执行中' },
@@ -82,15 +71,18 @@ const address = new URLSearchParams(window.location.search)
 const readId = (key: string, params = address) => params.get(key)?.match(/^[a-f0-9]{32}$/)?.[0] ?? ''
 const taskId = ref(readId('task'))
 const repairId = ref(readId('repair'))
-const findingId = ref(0)
-const rootView = ref<'home' | 'tasks'>(listView(address))
+const findingId = ref(readFinding(address))
+const candidateId = ref(readId('candidate'))
+const rootView = ref<RootView>(listView(address))
 const view = computed(() => (taskId.value ? 'detail' : rootView.value))
+const theme = ref<Theme>('light')
 const samples = ref<Sample[]>([])
 const sampleId = ref('')
 const scanSource = ref<'sample' | 'upload'>('sample')
 const uploadFile = ref<File | null>(null)
 const uploadInput = ref<HTMLInputElement | null>(null)
 const sampleMode = ref<Mode>('hybrid')
+const defaultMode = ref<Mode>('hybrid')
 const uploadMode = ref<Mode>('sast')
 const mode = computed({
   get: () => (scanSource.value === 'upload' ? uploadMode.value : sampleMode.value),
@@ -100,10 +92,14 @@ const mode = computed({
   },
 })
 const tasks = ref<Summary[]>([])
+const findingsRevision = computed(() => tasks.value.map(
+  (task) => [task.id, task.status, task.pending_reviews, task.active_repairs].join(':'),
+).join(';'))
 const task = ref<Scan | null>(null)
 const repair = ref<RepairDetail | null>(null)
 const filter = ref(taskFilter(address))
 const query = ref('')
+const taskModeFilter = ref<Mode | ''>('')
 const connection = ref<'loading' | 'online' | 'offline'>('loading')
 const busy = ref(false)
 const error = ref('')
@@ -112,8 +108,16 @@ const scanDialog = ref<HTMLDialogElement | null>(null)
 const pageHeading = ref<HTMLHeadingElement | null>(null)
 const editor = ref<'evidence' | 'diff'>(detailView(address, repairId.value))
 
-function listView(params: URLSearchParams) {
-  return ['tasks', 'history'].includes(params.get('view') ?? '') ? 'tasks' : 'home'
+function listView(params: URLSearchParams): RootView {
+  const primary = params.has('task') ? params.get('from') : params.get('view')
+  if (primary === 'settings') return primary
+  return navigation.find(({ id }) => id === primary)?.id
+    ?? (primary === 'history' || params.has('task') ? 'tasks' : 'home')
+}
+
+function readFinding(params: URLSearchParams) {
+  const value = Number(params.get('finding'))
+  return Number.isSafeInteger(value) && value > 0 ? value : 0
 }
 
 function detailView(params: URLSearchParams, repair: string) {
@@ -125,20 +129,7 @@ function taskFilter(params: URLSearchParams) {
   return filters.find(({ id }) => id === params.get('status'))?.id ?? 'all'
 }
 
-const active = (job: Job) => job.status === 'queued' || job.status === 'running'
 const modeLabel = (value: Mode) => modes.find((item) => item.id === value)?.label ?? value
-const sourcesOf = (finding: Finding) => (finding.sources?.length ? finding.sources : [finding.source])
-const sourceLabel = (source: string) => (source === 'semgrep' ? 'Semgrep' : source === 'llm' ? 'LLM' : source)
-const severityLabel = (severity?: Finding['severity']) =>
-  (severity && { critical: '严重', high: '高危', medium: '中危', low: '低危' }[severity]) || '未评级'
-const locationOf = (finding: Pick<Finding, 'path' | 'start_line' | 'end_line'>) =>
-  `${finding.path}:${finding.start_line}${
-    finding.end_line === finding.start_line ? '' : `–${finding.end_line}`
-  }`
-const stageLabel = (value: string | null) => (value ? (stages[value] ?? value) : '')
-const statusLabel = (value: string) => statuses[value] ?? value
-const reviewLabel = (item: Repair) =>
-  item.review ? statusLabel(item.review) : item.status === 'succeeded' ? '待审核' : statusLabel(item.status)
 
 function matchesFilter(item: Summary, value: string) {
   if (value === 'all') return true
@@ -157,6 +148,7 @@ const filteredTasks = computed(() =>
     const search = query.value.trim().toLowerCase()
     return (
       matchesFilter(item, filter.value) &&
+      (!taskModeFilter.value || item.mode === taskModeFilter.value) &&
       `${taskLabel(item)} ${item.sample_id} ${modeLabel(item.mode)} ${configuredSource[item.mode]} ${item.id}`
         .toLowerCase()
         .includes(search)
@@ -174,37 +166,6 @@ const findingGroups = computed(() => {
   }
   return groups
 })
-const selectedEvidence = computed(() => {
-  const finding = selectedFinding.value
-  return finding ? sourcesOf(finding).map((source) => ({
-    source,
-    entries: finding.evidence?.filter((entry) => entry.source === source) ?? [],
-  })) : []
-})
-const contextUrl = computed(() => {
-  const scan = task.value
-  const finding = selectedFinding.value
-  return scan?.id === taskId.value && finding && !scan.upload_name && editor.value === 'evidence'
-    ? `/tasks/${scan.id}/findings/${finding.id}/context`
-    : ''
-})
-const codeContext = ref<FindingContext | null>(null)
-const loadingContext = ref(false)
-watch(contextUrl, async (url, _, onCleanup) => {
-  codeContext.value = null
-  loadingContext.value = !!url
-  if (!url) return
-  let current = true
-  onCleanup(() => { current = false })
-  try {
-    const context = await api<FindingContext | null>(url)
-    if (current) codeContext.value = context
-  } catch {
-    // The report still provides the finding location when context is unavailable.
-  } finally {
-    if (current) loadingContext.value = false
-  }
-})
 const matchingRepairs = computed(
   () => task.value?.repairs.filter((item) => item.finding_id === findingId.value) ?? [],
 )
@@ -219,9 +180,18 @@ function saveAddress(push = false) {
   else url.searchParams.delete('task')
   if (repairId.value) url.searchParams.set('repair', repairId.value)
   else url.searchParams.delete('repair')
-  if (taskId.value) url.searchParams.set('view', editor.value === 'diff' ? 'review' : 'finding')
-  else if (rootView.value === 'tasks') url.searchParams.set('view', 'tasks')
-  else url.searchParams.delete('view')
+  if (taskId.value && findingId.value) url.searchParams.set('finding', String(findingId.value))
+  else url.searchParams.delete('finding')
+  if (rootView.value === 'patches' && candidateId.value) url.searchParams.set('candidate', candidateId.value)
+  else url.searchParams.delete('candidate')
+  if (taskId.value) {
+    url.searchParams.set('view', editor.value === 'diff' ? 'review' : 'finding')
+    url.searchParams.set('from', rootView.value)
+  } else {
+    url.searchParams.delete('from')
+    if (rootView.value === 'home') url.searchParams.delete('view')
+    else url.searchParams.set('view', rootView.value)
+  }
   if (!taskId.value && rootView.value === 'tasks' && filter.value !== 'all')
     url.searchParams.set('status', filter.value)
   else url.searchParams.delete('status')
@@ -301,7 +271,7 @@ function selectTask(id: string, selectedRepair = '', panel: 'evidence' | 'diff' 
 async function focusHeading() {
   await nextTick()
   window.scrollTo(0, 0)
-  const heading = pageHeading.value ?? document.querySelector<HTMLElement>('#workbench-title')
+  const heading = pageHeading.value ?? document.querySelector<HTMLElement>('#main-content h1')
   heading?.focus({ preventScroll: true })
 }
 
@@ -310,25 +280,37 @@ function setFilter(value: string) {
   saveAddress()
 }
 
-function navigate(destination: 'home' | 'tasks', nextFilter = 'all') {
+function navigate(destination: RootView, nextFilter = 'all', candidate = '') {
   rootView.value = destination
   if (destination === 'tasks') {
     filter.value = nextFilter
     query.value = ''
+    taskModeFilter.value = ''
   }
   selectTask('')
+  candidateId.value = candidate
   error.value = ''
   saveAddress(true)
   void refresh()
   void focusHeading()
 }
 
-async function openTask(id: string, panel: 'evidence' | 'diff' = 'evidence') {
+async function openTask(id: string, panel: 'evidence' | 'diff' = 'evidence', finding = 0) {
   selectTask(id, '', panel)
+  findingId.value = finding
   error.value = ''
   saveAddress(true)
   await refresh()
   await focusHeading()
+}
+
+const openCatalogFinding = (id: string, finding: number) => openTask(id, 'evidence', finding)
+const openCandidate = (id: string) => navigate('patches', 'all', id)
+
+function setTheme(value: Theme) {
+  theme.value = value
+  document.documentElement.dataset.theme = value
+  try { localStorage.setItem('security-review-theme', value) } catch { /* Storage is optional. */ }
 }
 
 async function startScan(source: string | File, selectedMode: Mode, fromDialog = false) {
@@ -349,6 +331,7 @@ async function startScan(source: string | File, selectedMode: Mode, fromDialog =
       if (uploadInput.value) uploadInput.value.value = ''
     }
     if (fromDialog) scanDialog.value?.close()
+    rootView.value = 'tasks'
     selectTask(result.id)
     saveAddress(true)
     await refresh()
@@ -361,10 +344,10 @@ async function startScan(source: string | File, selectedMode: Mode, fromDialog =
   }
 }
 
-function openScanDialog(selectedMode?: Mode) {
+function openScanDialog(selectedMode = defaultMode.value) {
   scanError.value = ''
   scanSource.value = 'sample'
-  if (selectedMode) sampleMode.value = selectedMode
+  sampleMode.value = selectedMode
   scanDialog.value?.showModal()
 }
 
@@ -423,9 +406,11 @@ function restorePage() {
   const params = new URLSearchParams(window.location.search)
   const id = readId('task', params)
   const selectedRepair = readId('repair', params)
+  candidateId.value = readId('candidate', params)
   rootView.value = listView(params)
   filter.value = taskFilter(params)
   selectTask(id, selectedRepair, detailView(params, selectedRepair))
+  findingId.value = readFinding(params)
   error.value = ''
   void refresh()
   void focusHeading()
@@ -433,6 +418,12 @@ function restorePage() {
 
 onMounted(async () => {
   window.addEventListener('popstate', restorePage)
+  try {
+    if (localStorage.getItem('security-review-theme') === 'dark') setTheme('dark')
+  } catch { /* Use the default theme. */ }
+  void api<WorkbenchSettings>('/settings').then((settings) => {
+    defaultMode.value = settings.default_mode
+  }).catch(() => {})
   try {
     samples.value = await api<Sample[]>('/samples')
     sampleId.value =
@@ -461,24 +452,22 @@ onUnmounted(() => {
       </button>
       <span class="header-divider" aria-hidden="true"></span>
       <nav class="app-nav" aria-label="主导航">
-        <button
-          class="app-section"
-          :aria-current="view === 'home' ? 'page' : undefined"
-          @click="navigate('home')"
-        >
-          工作台
-        </button>
-        <button
-          class="app-section"
-          :aria-current="view === 'tasks' ? 'page' : undefined"
-          @click="navigate('tasks')"
-        >
-          扫描任务
-        </button>
+        <button v-for="item in navigation" :key="item.id" class="app-section"
+          :aria-current="rootView === item.id ? 'page' : undefined" @click="navigate(item.id)">{{ item.label }}</button>
       </nav>
-      <span v-if="connection !== 'online'" class="connection" role="status">
-        <i aria-hidden="true"></i>{{ connection === 'loading' ? '正在连接' : '服务离线' }}
-      </span>
+      <div class="app-tools">
+        <span v-if="connection !== 'online'" class="connection" role="status">
+          <i aria-hidden="true"></i>{{ connection === 'loading' ? '正在连接' : '服务离线' }}
+        </span>
+        <button class="app-tool" :aria-label="theme === 'light' ? '切换为深色' : '切换为浅色'"
+          :title="theme === 'light' ? '切换为深色' : '切换为浅色'" @click="setTheme(theme === 'light' ? 'dark' : 'light')">
+          <Moon v-if="theme === 'light'" :size="17" aria-hidden="true" /><Sun v-else :size="17" aria-hidden="true" />
+        </button>
+        <button class="app-tool" aria-label="系统设置" title="系统设置"
+          :aria-current="view === 'settings' ? 'page' : undefined" @click="navigate('settings')">
+          <Settings :size="17" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   </header>
 
@@ -505,6 +494,7 @@ onUnmounted(() => {
       @quick="startScan($event, 'sast')"
       @show-tasks="navigate('tasks', $event)"
       @open-task="openTask"
+      @show-patches="navigate('patches')"
     />
 
     <template v-else-if="view === 'tasks'">
@@ -536,6 +526,11 @@ onUnmounted(() => {
             ><Search :size="15" aria-hidden="true" /><span class="sr-only">搜索任务</span
             ><input v-model="query" type="search" placeholder="搜索样本、文件名或任务"
           /></label>
+          <label class="inline-filter task-mode-filter">检测配置
+            <select v-model="taskModeFilter" aria-label="检测配置"><option value="">全部</option>
+              <option v-for="item in modes" :key="item.id" :value="item.id">{{ item.label }}</option>
+            </select>
+          </label>
         </div>
         <div v-if="filteredTasks.length" class="table-wrap">
           <table>
@@ -566,6 +561,8 @@ onUnmounted(() => {
                 </td>
                 <td>
                   <span class="status" :class="item.status">{{ statusLabel(item.status) }}</span>
+                  <small v-if="item.status === 'running' && item.stage" class="task-status-detail muted">{{ stageLabel(item.stage) }}</small>
+                  <small v-if="item.status === 'failed' && item.error" class="task-status-detail muted" :title="item.error">{{ stageLabel(item.stage) }} · {{ item.error }}</small>
                 </td>
                 <td>
                   <span class="mono source-label">{{ configuredSource[item.mode] }}</span>
@@ -611,9 +608,14 @@ onUnmounted(() => {
       </section>
     </template>
 
+    <FindingsCenter v-else-if="view === 'findings'" :revision="findingsRevision" @open-task="openCatalogFinding" @open-patch="openCandidate" />
+    <PatchesCenter v-else-if="view === 'patches'" :initial-id="candidateId" @open-task="openCatalogFinding" />
+    <EvaluationPage v-else-if="view === 'evaluation'" />
+    <SettingsPage v-else-if="view === 'settings'" :theme="theme" @theme="setTheme" @saved="defaultMode = $event.default_mode" />
+
     <template v-else>
-      <button class="back-link" @click="navigate('tasks')">
-        <ArrowLeft :size="15" aria-hidden="true" /> 返回扫描任务
+      <button class="back-link" @click="navigate(rootView === 'home' ? 'tasks' : rootView, 'all', candidateId)">
+        <ArrowLeft :size="15" aria-hidden="true" /> 返回{{ navigation.find((item) => item.id === rootView && item.id !== 'home')?.label ?? '扫描任务' }}
       </button>
       <header class="page-heading scan-heading">
         <div>
@@ -627,6 +629,7 @@ onUnmounted(() => {
             <span v-if="task.metadata?.elapsed_ms != null" class="mono"
               >{{ task.metadata.elapsed_ms }} ms</span
             >
+            <span v-if="task.metadata?.report_cwes?.length" :title="task.metadata.report_cwes.join(', ')">报告范围 {{ task.metadata.report_cwes.length }} 类 CWE</span>
           </div>
         </div>
         <a v-if="task && !active(task)" class="button" :href="`/api/tasks/${task.id}/report`"
@@ -637,7 +640,7 @@ onUnmounted(() => {
       <div v-if="!task || active(task)" class="empty bounded" role="status">
         <LoaderCircle v-if="!error" class="spin" :size="20" aria-hidden="true" />
         <strong>{{
-          task ? statusLabel(task.status) : error ? '无法读取扫描详情' : '正在读取扫描详情'
+          task ? stageLabel(task.stage) || statusLabel(task.status) : error ? '无法读取扫描详情' : '正在读取扫描详情'
         }}</strong>
       </div>
       <div v-else-if="task.error" class="notice failure" role="status">
@@ -691,44 +694,8 @@ onUnmounted(() => {
             ><span class="mono muted">{{ selectedFinding.cwe_id }}</span>
           </div>
 
-          <div v-if="editor === 'evidence'" class="evidence">
-            <div class="evidence-summary">
-              <h2>检测证据</h2>
-              <span class="severity" :class="selectedFinding.severity">{{
-                severityLabel(selectedFinding.severity)
-              }}</span>
-            </div>
-            <article v-for="{ source, entries } in selectedEvidence" :key="source" class="evidence-source">
-              <h3>{{ sourceLabel(source) }}</h3>
-              <template v-if="entries.length">
-                <div v-for="entry in entries" :key="`${entry.start_line}-${entry.end_line}`" class="evidence-entry">
-                  <p class="mono">{{ locationOf({ ...entry, path: selectedFinding.path }) }} · {{ entry.rule_id }}</p>
-                  <p>{{ entry.message ?? '本次模型输出未提供可识别的具体依据。' }}</p>
-                </div>
-              </template>
-              <template v-else-if="source === selectedFinding.source">
-                <p class="mono">{{ locationOf(selectedFinding) }} · {{ selectedFinding.rule_id }}</p>
-                <p>{{ selectedFinding.message }}</p>
-              </template>
-              <p v-else>当前报告未保存此来源的独立证据。</p>
-            </article>
-            <div class="evidence-source">
-              <h3>代码上下文</h3>
-              <ol v-if="codeContext" class="source-context mono" :start="codeContext.start_line">
-                <li v-for="(line, index) in codeContext.lines" :key="index"
-                  :class="{ 'source-hit': codeContext.start_line + index >= selectedFinding.start_line &&
-                    codeContext.start_line + index <= selectedFinding.end_line }">
-                  <code>{{ line || ' ' }}</code>
-                </li>
-              </ol>
-              <p v-else-if="loadingContext" role="status">正在读取代码上下文。</p>
-              <p v-else-if="task.upload_name">上传任务可通过报告中的文件和行号定位。</p>
-              <p v-else>扫描时的代码上下文不可用，仍可按报告中的文件和行号定位。</p>
-              <button v-if="repair?.patch" class="text-button" @click="openEditor('diff')">
-                查看补丁 Diff <ChevronRight :size="14" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+          <FindingEvidence v-if="editor === 'evidence'" :finding="selectedFinding" :task-id="task.id"
+            :uploaded="!!task.upload_name" :has-patch="!!repair?.patch" @open-patch="openEditor('diff')" />
           <template v-else>
             <PatchDiff v-if="repair?.patch" :patch="repair.patch" />
             <div v-else class="empty" role="status">
@@ -788,33 +755,7 @@ onUnmounted(() => {
             </button>
           </section>
 
-          <section
-            v-if="editor === 'diff' && repair?.report?.attempts.length"
-            class="inspection-section"
-            aria-labelledby="validation-heading"
-          >
-            <h3 id="validation-heading">验证结果</h3>
-            <details
-              v-for="attempt in repair.report.attempts"
-              :key="attempt.number"
-              :open="repair.report.attempts.length === attempt.number"
-              class="attempt"
-            >
-              <summary>
-                第 {{ attempt.number }} 次验证
-                <span class="status" :class="attempt.status">{{ statusLabel(attempt.status) }}</span
-                ><ChevronDown :size="14" aria-hidden="true" />
-              </summary>
-              <p v-if="attempt.error" class="attempt-error">{{ attempt.error }}</p>
-              <ul>
-                <li v-for="(check, name) in attempt.checks" :key="name">
-                  <span>{{ stageLabel(String(name)) }}</span
-                  ><span v-if="check.elapsed_ms != null" class="mono muted">{{ check.elapsed_ms }} ms</span
-                  ><span class="status" :class="check.status">{{ statusLabel(check.status) }}</span>
-                </li>
-              </ul>
-            </details>
-          </section>
+          <ValidationChecks v-if="editor === 'diff'" :attempts="repair?.report?.attempts ?? []" />
 
           <section
             v-if="editor === 'diff' && repair && !active(repair)"

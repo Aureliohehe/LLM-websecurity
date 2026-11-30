@@ -126,6 +126,7 @@ def repair_from_report(
     *,
     client: httpx.Client,
     validate: Validator = verify_in_docker,
+    model_config: model.ModelConfig | None = None,
 ) -> RepairResult:
     report: dict = {"schema_version": 1, "status": "failed", "prompt_version": PROMPT_VERSION, "attempts": []}
     try:
@@ -140,7 +141,7 @@ def repair_from_report(
     path = finding["path"]
     report.update(sample_id=sample.sample_id, snapshot_sha256=sample.file_sha256, finding=finding)
     try:
-        config = model.ModelConfig.from_environment()
+        config = model_config or model.ModelConfig.from_environment()
     except ScanError as error:
         return RepairResult({**report, "stage": "model", "error": str(error)})
 

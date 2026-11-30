@@ -4,13 +4,14 @@ import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Event, Thread
+from threading import Event, Lock, Thread
 from uuid import uuid4
 
 import httpx
 
 from . import model, scanner
 from .detection import Detection, DetectionError, detect
+from .evaluation import evaluate
 from .repair import repair_from_report, supports_repair
 from .samples import Sample
 from .uploads import unpack_upload
@@ -45,6 +46,19 @@ CREATE TABLE IF NOT EXISTS uploads (
     job_id TEXT PRIMARY KEY REFERENCES jobs(id),
     filename TEXT NOT NULL,
     payload BLOB
+);
+CREATE TABLE IF NOT EXISTS workbench_preferences (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    default_mode TEXT NOT NULL,
+    report_cwes TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS evaluation_jobs (
+    id TEXT PRIMARY KEY,
+    status TEXT NOT NULL DEFAULT 'queued',
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    finished_at TEXT,
+    report TEXT,
+    error TEXT
 );
 """
 NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
@@ -81,6 +95,10 @@ class JobStore:
                     SELECT id FROM jobs WHERE status = 'failed'
                 )
             """)
+            connection.execute(
+                f"UPDATE evaluation_jobs SET status = 'failed', error = '服务重启中断了实验。', "
+                f"finished_at = {NOW} WHERE status = 'running'"
+            )
 
     @staticmethod
     def _get(connection: sqlite3.Connection, job_id: str, *, repair: bool) -> sqlite3.Row:
@@ -122,6 +140,75 @@ class JobStore:
                 "SELECT * FROM jobs WHERE parent_id = ? ORDER BY rowid DESC", (job_id,)
             ).fetchall()
             return row, repairs
+
+    def findings(self) -> list[sqlite3.Row]:
+        with self.connect() as connection:
+            return connection.execute("""
+                SELECT s.id AS task_id, s.sample_id, u.filename AS upload_name, s.created_at,
+                       CAST(f.key AS INTEGER) + 1 AS finding_id, f.value AS finding,
+                       (SELECT json_object('id', r.id, 'status', r.status, 'review', r.review)
+                        FROM jobs r WHERE r.parent_id = s.id AND r.finding_id = CAST(f.key AS INTEGER) + 1
+                        ORDER BY r.rowid DESC LIMIT 1) AS latest_repair
+                FROM jobs s LEFT JOIN uploads u ON u.job_id = s.id
+                JOIN json_each(s.report, '$.findings') f
+                WHERE s.parent_id IS NULL AND s.status = 'succeeded'
+                ORDER BY s.rowid DESC, CAST(f.key AS INTEGER)
+            """).fetchall()
+
+    def repairs(self) -> list[sqlite3.Row]:
+        with self.connect() as connection:
+            return connection.execute("""
+                SELECT r.*, json_extract(s.report, '$.findings[' || (r.finding_id - 1) || ']') AS finding
+                FROM jobs r JOIN jobs s ON s.id = r.parent_id
+                ORDER BY r.rowid DESC
+            """).fetchall()
+
+    def preferences(self) -> tuple[str, list[str] | None]:
+        with self.connect() as connection:
+            row = connection.execute("SELECT default_mode, report_cwes FROM workbench_preferences").fetchone()
+        return (row["default_mode"], json.loads(row["report_cwes"])) if row else ("hybrid", None)
+
+    def save_preferences(self, mode: str, cwes: list[str]) -> None:
+        with self.connect() as connection:
+            connection.execute("""
+                INSERT INTO workbench_preferences VALUES (1, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET default_mode = excluded.default_mode, report_cwes = excluded.report_cwes
+            """, (mode, json.dumps(cwes)))
+
+    def queue_evaluation(self) -> str:
+        with self.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            active = connection.execute("SELECT id FROM evaluation_jobs WHERE status IN ('queued', 'running')").fetchone()
+            if active:
+                raise JobError(409, "已有对照实验正在排队或运行。")
+            identifier = uuid4().hex
+            connection.execute("INSERT INTO evaluation_jobs (id) VALUES (?)", (identifier,))
+        return identifier
+
+    def latest_evaluation(self) -> sqlite3.Row | None:
+        with self.connect() as connection:
+            return connection.execute("SELECT * FROM evaluation_jobs ORDER BY rowid DESC LIMIT 1").fetchone()
+
+    def claim_evaluation(self) -> str | None:
+        with self.connect() as connection:
+            row = connection.execute("""
+                UPDATE evaluation_jobs SET status = 'running'
+                WHERE id = (SELECT id FROM evaluation_jobs WHERE status = 'queued' ORDER BY rowid LIMIT 1)
+                RETURNING id
+            """).fetchone()
+            return row["id"] if row else None
+
+    def finish_evaluation(self, identifier: str, *, report: dict | None = None, error: str | None = None) -> None:
+        with self.connect() as connection:
+            connection.execute(
+                f"UPDATE evaluation_jobs SET status = ?, report = ?, error = ?, finished_at = {NOW} "
+                "WHERE id = ? AND status = 'running'",
+                ("succeeded" if report is not None else "failed", _encode(report), error, identifier),
+            )
+
+    def set_stage(self, job_id: str, stage: str) -> None:
+        with self.connect() as connection:
+            connection.execute("UPDATE jobs SET stage = ? WHERE id = ? AND status = 'running'", (stage, job_id))
 
     def create_scan(self, sample_id: str, mode: str) -> sqlite3.Row:
         with self.connect() as connection:
@@ -196,7 +283,7 @@ class JobStore:
     def claim(self) -> sqlite3.Row | None:
         with self.connect() as connection:
             return connection.execute(
-                f"UPDATE jobs SET status = 'running', started_at = {NOW} "
+                f"UPDATE jobs SET status = 'running', stage = 'preprocess', started_at = {NOW} "
                 "WHERE id = (SELECT id FROM jobs WHERE status = 'queued' ORDER BY rowid LIMIT 1) "
                 "RETURNING *, (SELECT filename FROM uploads WHERE job_id = jobs.id) AS upload_name"
             ).fetchone()
@@ -248,6 +335,8 @@ class JobWorker:
         self.samples = samples
         self.transport = transport
         self.validate = validate
+        self.settings_lock = Lock()
+        self.model_override: model.ModelConfig | None = None
         self.changed = Event()
         self.stopping = Event()
         self.thread = Thread(target=self.run, name="llm-web-jobs", daemon=True)
@@ -259,12 +348,27 @@ class JobWorker:
                 try:
                     job = self.store.claim()
                     if job is None:
+                        evaluation_id = self.store.claim_evaluation()
+                        if evaluation_id:
+                            self.run_evaluation(evaluation_id, client)
+                            continue
                         self.changed.wait(2)
                         continue
                     self.execute(job, client)
                 except sqlite3.Error:
                     LOGGER.exception("SQLite job storage unavailable")
                     self.changed.wait(2)
+
+    def run_evaluation(self, identifier: str, client: httpx.Client) -> None:
+        try:
+            report = evaluate(client=client)
+        except scanner.ScanError as error:
+            self.store.finish_evaluation(identifier, error=str(error))
+        except Exception:
+            LOGGER.exception("Development evaluation failed")
+            self.store.finish_evaluation(identifier, error="对照实验执行失败，请查看服务日志。")
+        else:
+            self.store.finish_evaluation(identifier, report=report)
 
     def execute(self, job: sqlite3.Row, client: httpx.Client) -> None:
         try:
@@ -289,15 +393,20 @@ class JobWorker:
             )
 
     def _execute(self, job: sqlite3.Row, client: httpx.Client) -> None:
+        with self.settings_lock:
+            configuration = self.model_override
+            _, cwes = self.store.preferences()
         if job["upload_name"] is not None:
             with TemporaryDirectory(prefix="llm-web-upload-") as directory:
                 project = Path(directory)
                 payload = self.store.upload_payload(job["id"])
                 snapshot = unpack_upload(project, job["upload_name"], payload)
+                self.store.set_stage(job["id"], "detect")
                 result = detect(
-                    project, job["mode"], client=client, source_loader=model.uploaded_sources
+                    project, job["mode"], client=client, source_loader=model.uploaded_sources,
+                    model_config=configuration,
                 )
-            self._finish_scan(job["id"], result, snapshot)
+            self._finish_scan(job["id"], result, snapshot, cwes)
             return
 
         sample = self.samples.get(job["sample_id"])
@@ -309,19 +418,22 @@ class JobWorker:
             raise scanner.ScanError("课程样本清单已变更，请重新启动服务。")
 
         if job["parent_id"] is None:
-            result = detect(root, job["mode"], client=client)
-            self._finish_scan(job["id"], result, registered.file_sha256)
+            self.store.set_stage(job["id"], "detect")
+            result = detect(root, job["mode"], client=client, model_config=configuration)
+            self._finish_scan(job["id"], result, registered.file_sha256, cwes)
             return
 
         scan = self.store.get(job["parent_id"])
         if json.loads(scan["snapshot"]) != registered.file_sha256:
             raise scanner.ScanError("课程样本与扫描时的快照不一致，请重新扫描。")
+        self.store.set_stage(job["id"], "repair")
         result = repair_from_report(
             root,
             json.loads(scan["report"]),
             job["finding_id"] - 1,
             client=client,
             validate=self.validate,
+            model_config=configuration,
         )
         attempts = result.report["attempts"]
         error = result.report.get("error") or (attempts[-1].get("error") if attempts else None)
@@ -334,15 +446,21 @@ class JobWorker:
             error=error,
         )
 
-    def _finish_scan(self, job_id: str, result: Detection, snapshot: dict[str, str]) -> None:
+    def _finish_scan(
+        self, job_id: str, result: Detection, snapshot: dict[str, str], cwes: list[str] | None
+    ) -> None:
+        report = result.report
+        if cwes is not None:
+            report = {**report, "findings": [item for item in report["findings"] if item["cwe_id"] in cwes]}
         self.store.finish(
             job_id,
             "succeeded",
-            report=result.report,
+            report=report,
             snapshot=snapshot,
             metadata={
                 "elapsed_ms": result.elapsed_ms,
                 "model": result.model_name,
                 "tokens": result.tokens,
+                "report_cwes": cwes,
             },
         )

@@ -2,14 +2,18 @@ import asyncio
 import json
 import os
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
 
 import httpx
 from fastapi import FastAPI, Request, Response
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from ruamel.yaml import YAML
 from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -34,6 +38,10 @@ CWE_SEVERITY = {
     "CWE-798": "medium",
 }
 SEVERITY_ORDER = ("low", "medium", "high", "critical")
+EXPERIMENTS = ROOT / "experiments"
+FROZEN_REPORT = EXPERIMENTS / "frozen-evaluation" / "detection-report.json"
+REPAIR_EXPERIMENT = EXPERIMENTS / "development-repair" / "first-run" / "report.json"
+BASELINE = EXPERIMENTS / "development-baseline"
 
 
 class ScanRequest(BaseModel):
@@ -50,6 +58,67 @@ class RepairRequest(BaseModel):
 class ReviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     decision: Literal["approved", "rejected"]
+
+
+class ModelSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    base_url: str = Field(max_length=1024)
+    model: str = Field(min_length=1, max_length=200)
+    api_key: SecretStr | None = None
+    max_tokens: int | None = Field(default=None, ge=256, le=8192, strict=True)
+
+
+class SettingsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    default_mode: Literal["sast", "llm", "hybrid"]
+    report_cwes: list[str]
+    model_override: ModelSettings | None = None
+    reset_model: bool = False
+
+
+@dataclass(frozen=True)
+class WorkbenchModel(model.ModelConfig):
+    max_tokens: int | None = None
+
+    def request_parameters(self) -> dict[str, object]:
+        parameters = super().request_parameters()
+        if self.max_tokens is not None:
+            parameters["max_tokens"] = self.max_tokens
+        return parameters
+
+
+def _model_override(body: ModelSettings, previous: model.ModelConfig | None) -> model.ModelConfig:
+    try:
+        base = httpx.URL(body.base_url.strip())
+    except httpx.InvalidURL as error:
+        raise JobError(400, "模型地址无效。") from error
+    local_http = base.scheme == "http" and base.host in {"localhost", "127.0.0.1", "::1"}
+    if not base.host or base.userinfo or base.query or base.fragment or (base.scheme != "https" and not local_http):
+        raise JobError(400, "模型地址须使用 HTTPS 或本地回环 HTTP，且不能包含凭据、查询或片段。")
+    name = body.model.strip()
+    if not name:
+        raise JobError(400, "请输入模型标识。")
+    endpoint = base.copy_with(raw_path=base.raw_path.rstrip(b"/") + b"/chat/completions")
+    key = body.api_key.get_secret_value().strip() if body.api_key else ""
+    if not key and previous and previous.endpoint == endpoint:
+        key = previous.api_key
+    if not key or len(key) > 4096 or any(not 33 <= ord(char) <= 126 for char in key):
+        raise JobError(400, "请输入有效的 API 密钥。更换服务地址时须重新提供密钥。")
+    return WorkbenchModel(endpoint, name, key, body.max_tokens)
+
+
+def _settings_model(override: model.ModelConfig | None) -> tuple[model.ModelConfig | None, str | None]:
+    if override:
+        return override, None
+    try:
+        return model.ModelConfig.from_environment(require_api_key=False), None
+    except ScanError as error:
+        return None, str(error)
+
+
+def _evaluation_summary(report: dict) -> dict:
+    fields = ("split", "provenance", "summary", "metrics", "by_cwe", "common_success")
+    return {key: report[key] for key in fields if key in report}
 
 
 def _public_job(row) -> dict:
@@ -140,6 +209,12 @@ def create_app(
     async def handle_job_error(request: Request, error: JobError):
         return JSONResponse({"detail": str(error)}, status_code=error.status)
 
+    @app.exception_handler(RequestValidationError)
+    async def handle_validation_error(request: Request, error: RequestValidationError):
+        if request.url.path == "/api/settings":
+            return JSONResponse({"detail": "设置格式无效，请检查各字段。"}, status_code=422)
+        return await request_validation_exception_handler(request, error)
+
     @app.get("/api/samples")
     def list_samples():
         return [
@@ -160,6 +235,148 @@ def create_app(
             )
             tasks.append(task)
         return tasks
+
+    @app.get("/api/workbench-preview")
+    def workbench_preview():
+        sample = app.state.worker.samples.get("hardcoded-credential-positive")
+        try:
+            if sample is None:
+                return None
+            root, targets = scanner.prepare_project(sample.directory)
+            registered, sources = model.approved_snapshot(root, targets)
+            repair = json.loads((BASELINE / "approved-repair.json").read_text(encoding="utf-8"))
+            evidence = json.loads((BASELINE / "detection-with-evidence.json").read_text(encoding="utf-8"))
+            if repair["snapshot_sha256"] != registered.file_sha256 or repair["task"]["review"] != "approved":
+                return None
+            run = next(run for run in evidence["runs"] if run["mode"] == "hybrid"
+                       and run["sample_id"] == registered.sample_id and run["status"] == "ok")
+            if evidence["provenance"]["sample_sha256"][registered.sample_id] != registered.file_sha256:
+                return None
+            finding = next(item for item in run["report"]["findings"] if item["cwe_id"] == registered.cwe_id)
+            path, start = finding["path"], finding["start_line"]
+            return {
+                "finding": finding,
+                "lines": model.redact_sources(sources)[path].splitlines()[:start + 2],
+                "patch": (BASELINE / "approved.patch").read_text(encoding="utf-8").replace(
+                    model.FIXTURE_PLACEHOLDER, model.REDACTION
+                ),
+            }
+        except (OSError, ScanError, ValueError, KeyError, StopIteration):
+            return None
+
+    @app.get("/api/findings")
+    def list_findings():
+        results = []
+        for row in store.findings():
+            task = dict(row)
+            finding = json.loads(task.pop("finding"))
+            latest = task.pop("latest_repair")
+            finding_id = task.pop("finding_id")
+            sample = app.state.worker.samples.get(task["sample_id"])
+            results.append({
+                **task,
+                **finding,
+                "id": finding_id,
+                "severity": CWE_SEVERITY.get(finding["cwe_id"]),
+                "repairable": supports_repair(sample, finding["cwe_id"]),
+                "latest_repair": json.loads(latest) if latest else None,
+            })
+        return results
+
+    @app.get("/api/repairs")
+    def list_repairs():
+        results = []
+        for row in store.repairs():
+            finding = json.loads(row["finding"]) if row["finding"] else None
+            results.append({**_public_job(row), "finding": finding})
+        return results
+
+    @app.get("/api/evaluation/archive")
+    def evaluation_archive():
+        if not FROZEN_REPORT.is_file() or not REPAIR_EXPERIMENT.is_file():
+            raise JobError(404, "未找到归档实验产物。")
+        detection = json.loads(FROZEN_REPORT.read_text(encoding="utf-8"))
+        repairs = json.loads(REPAIR_EXPERIMENT.read_text(encoding="utf-8"))
+        return {"detection": _evaluation_summary(detection), "repairs": repairs["summary"]}
+
+    @app.get("/api/evaluation/runs")
+    def evaluation_latest():
+        row = store.latest_evaluation()
+        if row is None:
+            return None
+        result = dict(row)
+        if result["report"]:
+            result["report"] = _evaluation_summary(json.loads(result["report"]))
+        return result
+
+    @app.post("/api/evaluation/runs", status_code=202)
+    def start_evaluation():
+        try:
+            model.ModelConfig.from_environment()
+        except ScanError as error:
+            raise JobError(409, str(error)) from error
+        identifier = store.queue_evaluation()
+        app.state.worker.changed.set()
+        return {"id": identifier}
+
+    @app.get("/api/evaluation/report/{source}")
+    def evaluation_report(source: Literal["frozen", "development"]):
+        if source == "frozen" and FROZEN_REPORT.is_file():
+            return FileResponse(FROZEN_REPORT, media_type="application/json", headers=_attachment("frozen-detection.json"))
+        row = store.latest_evaluation() if source == "development" else None
+        if row is None or row["report"] is None:
+            raise JobError(404, "未找到可下载的对照报告。")
+        return Response(row["report"], media_type="application/json", headers=_attachment("development-detection.json"))
+
+    def public_settings(worker: JobWorker):
+        default_mode, cwes = store.preferences()
+        config, error = _settings_model(worker.model_override)
+        yaml = YAML(typ="safe")
+        rules = [
+            {"id": rule["id"], "cwe_id": rule["metadata"]["cwe_id"], "message": rule["message"]}
+            for path in sorted(scanner.RULE_PATH.glob("*.yml"))
+            for rule in yaml.load(path.read_text(encoding="utf-8"))["rules"]
+        ]
+        return {
+            "default_mode": default_mode,
+            "report_cwes": list(CWE_SEVERITY) if cwes is None else cwes,
+            "rules": rules,
+            "model": {
+                "base_url": str(config.endpoint).removesuffix("/chat/completions") if config else model.DEEPSEEK_BASE_URL,
+                "name": config.model if config else "",
+                "max_tokens": config.request_parameters().get("max_tokens") if config else None,
+                "key_configured": bool(config and config.api_key),
+                "source": "session" if worker.model_override else "environment",
+                "error": error,
+            },
+            "scan_timeout": scanner.SCAN_TIMEOUT_SECONDS,
+            "model_timeout": model.REQUEST_TIMEOUT_SECONDS,
+        }
+
+    @app.get("/api/settings")
+    def get_settings():
+        worker = app.state.worker
+        with worker.settings_lock:
+            return public_settings(worker)
+
+    @app.put("/api/settings")
+    def update_settings(body: SettingsRequest):
+        cwes = set(body.report_cwes)
+        if not cwes or not cwes <= CWE_SEVERITY.keys():
+            raise JobError(400, "请选择至少一个已支持的 CWE。")
+        if body.reset_model and body.model_override:
+            raise JobError(400, "恢复与更新模型配置不能同时提交。")
+        worker = app.state.worker
+        with worker.settings_lock:
+            override = worker.model_override
+            if body.model_override:
+                previous, _ = _settings_model(override)
+                override = _model_override(body.model_override, previous)
+            elif body.reset_model:
+                override = None
+            store.save_preferences(body.default_mode, [cwe for cwe in CWE_SEVERITY if cwe in cwes])
+            worker.model_override = override
+            return public_settings(worker)
 
     @app.post("/api/tasks", status_code=202)
     def create_task(body: ScanRequest):
