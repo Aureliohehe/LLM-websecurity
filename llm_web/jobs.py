@@ -128,11 +128,11 @@ class JobStore:
                 (uuid4().hex, sample_id, mode),
             ).fetchone()
 
-    def create_upload(self, filename: str, payload: bytes) -> sqlite3.Row:
+    def create_upload(self, filename: str, payload: bytes, mode: str) -> sqlite3.Row:
         job_id = uuid4().hex
         with self.connect() as connection:
             connection.execute(
-                "INSERT INTO jobs (id, sample_id, mode) VALUES (?, '', 'sast')", (job_id,)
+                "INSERT INTO jobs (id, sample_id, mode) VALUES (?, '', ?)", (job_id, mode)
             )
             connection.execute(
                 "INSERT INTO uploads (job_id, filename, payload) VALUES (?, ?, ?)",
@@ -161,7 +161,7 @@ class JobStore:
             if not 1 <= finding_id <= len(findings):
                 raise JobError(404, "扫描报告中没有这条告警。")
             if scan["upload_name"] is not None:
-                raise JobError(409, "上传任务仅支持静态扫描。")
+                raise JobError(409, "候选补丁生成仅适用于课程样本。")
             sample = samples.get(scan["sample_id"])
             if sample is None or findings[finding_id - 1]["cwe_id"] != sample.cwe_id:
                 raise JobError(409, "这条告警超出当前样本的修复范围。")
@@ -292,7 +292,9 @@ class JobWorker:
                 project = Path(directory)
                 payload = self.store.upload_payload(job["id"])
                 snapshot = unpack_upload(project, job["upload_name"], payload)
-                result = detect(project, "sast")
+                result = detect(
+                    project, job["mode"], client=client, source_loader=model.uploaded_sources
+                )
             self._finish_scan(job["id"], result, snapshot)
             return
 

@@ -89,7 +89,15 @@ const sampleId = ref('')
 const scanSource = ref<'sample' | 'upload'>('sample')
 const uploadFile = ref<File | null>(null)
 const uploadInput = ref<HTMLInputElement | null>(null)
-const mode = ref<Mode>('hybrid')
+const sampleMode = ref<Mode>('hybrid')
+const uploadMode = ref<Mode>('sast')
+const mode = computed({
+  get: () => (scanSource.value === 'upload' ? uploadMode.value : sampleMode.value),
+  set: (value: Mode) => {
+    const selectedMode = scanSource.value === 'upload' ? uploadMode : sampleMode
+    selectedMode.value = value
+  },
+})
 const tasks = ref<Summary[]>([])
 const task = ref<Scan | null>(null)
 const repair = ref<RepairDetail | null>(null)
@@ -304,6 +312,7 @@ async function startScan(source: string | File, selectedMode: Mode, fromDialog =
     } else {
       const form = new FormData()
       form.append('file', source)
+      form.append('mode', selectedMode)
       result = await api<Job>('/tasks/upload', form)
       uploadFile.value = null
       if (uploadInput.value) uploadInput.value.value = ''
@@ -324,14 +333,19 @@ async function startScan(source: string | File, selectedMode: Mode, fromDialog =
 function openScanDialog(selectedMode?: Mode) {
   scanError.value = ''
   scanSource.value = 'sample'
-  if (selectedMode) mode.value = selectedMode
+  if (selectedMode) sampleMode.value = selectedMode
   scanDialog.value?.showModal()
 }
 
 function openUploadDialog() {
-  scanError.value = ''
   scanSource.value = 'upload'
+  changeScanSource()
   scanDialog.value?.showModal()
+}
+
+function changeScanSource() {
+  scanError.value = ''
+  uploadMode.value = 'sast'
 }
 
 function selectUpload(event: Event) {
@@ -431,12 +445,9 @@ onUnmounted(() => {
           扫描任务
         </button>
       </nav>
-      <span class="connection" :class="connection" role="status"
-        ><i aria-hidden="true"></i
-        >{{
-          connection === 'online' ? '服务已连接' : connection === 'loading' ? '正在连接' : '服务离线'
-        }}</span
-      >
+      <span v-if="connection !== 'online'" class="connection" role="status">
+        <i aria-hidden="true"></i>{{ connection === 'loading' ? '正在连接' : '服务离线' }}
+      </span>
     </div>
   </header>
 
@@ -696,7 +707,7 @@ onUnmounted(() => {
                 </option>
               </select>
             </label>
-            <p v-if="task.upload_name" class="muted">上传任务仅支持静态扫描。</p>
+            <p v-if="task.upload_name" class="muted">候选补丁生成仅适用于课程样本。</p>
             <p v-else-if="!selectedFinding.repairable" class="muted">该告警暂无对应的修复验证用例。</p>
             <p v-else-if="repair && active(repair)" class="inline-state" role="status">
               <LoaderCircle :size="15" class="spin" aria-hidden="true" />{{ statusLabel(repair.status) }} ·
@@ -805,7 +816,7 @@ onUnmounted(() => {
     <form @submit.prevent="submitScan">
       <div class="dialog-fields">
         <label class="field-label" for="scan-source">代码来源</label>
-        <select id="scan-source" v-model="scanSource" :disabled="busy" autofocus @change="scanError = ''">
+        <select id="scan-source" v-model="scanSource" :disabled="busy" autofocus @change="changeScanSource">
           <option value="sample">课程样本</option>
           <option value="upload">上传代码</option>
         </select>
@@ -821,7 +832,7 @@ onUnmounted(() => {
             @change="selectUpload"
           />
           <p id="scan-upload-help" class="upload-help">
-            使用本地 Semgrep 静态扫描。单个 .py 文件最多 1 MB，ZIP 最多 10 MiB。
+            单个 .py 文件最多 1 MB，ZIP 最多 10 MiB。
           </p>
         </fieldset>
         <fieldset v-if="scanSource === 'sample'" :disabled="busy">
@@ -831,7 +842,7 @@ onUnmounted(() => {
             <option v-for="item in samples" :key="item.id" :value="item.id">{{ sampleLabel(item.id) }}</option>
           </select>
         </fieldset>
-        <fieldset v-if="scanSource === 'sample'" :disabled="busy">
+        <fieldset :disabled="busy">
           <legend class="field-label">扫描模式</legend>
           <div class="mode-options">
             <label v-for="item in modes" :key="item.id" class="mode-option"
@@ -844,6 +855,9 @@ onUnmounted(() => {
               ></label
             >
           </div>
+          <p v-if="scanSource === 'upload' && mode !== 'sast'" class="upload-help" role="status">
+            开始扫描后，上传的 Python 源码将发送给配置的模型服务。
+          </p>
         </fieldset>
         <p v-if="scanError" class="notice failure" role="alert">{{ scanError }}</p>
       </div>

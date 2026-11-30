@@ -14,6 +14,7 @@ from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .detection import MODES
 from .jobs import JobError, JobStore, JobWorker
 from .samples import development_samples
 from .scanner import ScanError
@@ -149,7 +150,10 @@ def create_app(
                         "schema": {
                             "type": "object",
                             "required": ["file"],
-                            "properties": {"file": {"type": "string", "format": "binary"}},
+                            "properties": {
+                                "file": {"type": "string", "format": "binary"},
+                                "mode": {"type": "string", "enum": list(MODES), "default": "sast"},
+                            },
                         }
                     }
                 },
@@ -171,11 +175,16 @@ def create_app(
 
         try:
             form = await MultiPartParser(
-                request.headers, limited_stream(), max_files=1, max_fields=0
+                request.headers, limited_stream(), max_files=1, max_fields=1
             ).parse()
         except MultiPartException as error:
             raise JobError(400, "请在 file 字段上传一个文件。") from error
         try:
+            if set(form) - {"file", "mode"}:
+                raise JobError(400, "上传仅接受 file 和 mode 字段。")
+            mode = form.get("mode", "sast")
+            if mode not in MODES:
+                raise JobError(400, "扫描模式必须为 sast、llm 或 hybrid。")
             file = form.get("file")
             if not isinstance(file, UploadFile) or not file.filename:
                 raise JobError(400, "请在 file 字段上传一个文件。")
@@ -196,7 +205,7 @@ def create_app(
         finally:
             await form.close()
 
-        row = await asyncio.to_thread(store.create_upload, filename, payload)
+        row = await asyncio.to_thread(store.create_upload, filename, payload, mode)
         app.state.worker.changed.set()
         return _public_job(row)
 

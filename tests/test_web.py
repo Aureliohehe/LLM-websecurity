@@ -112,6 +112,55 @@ def test_upload_scans_files_and_preserves_report(tmp_path, archive):
         assert connection.execute("SELECT payload FROM uploads").fetchone()["payload"] is None
 
 
+@pytest.mark.parametrize(("mode", "archive"), [("llm", False), ("hybrid", True)])
+def test_upload_model_modes(tmp_path, monkeypatch, mode, archive):
+    monkeypatch.setenv("LLM_WEB_API_BASE", "https://model.example.test/v1")
+    monkeypatch.setenv("LLM_WEB_MODEL", "test-model")
+    monkeypatch.setenv("LLM_WEB_API_KEY", "test-model-key")
+    source = (FIXTURE_ROOT / "hardcoded-credential" / "positive" / "app.py").read_bytes()
+    filename, path = ("project.zip", "src/app.py") if archive else ("app.py", "app.py")
+    payload = _zip({path: source, "README.md": b"project"}) if archive else source
+    requests = []
+
+    def respond(request):
+        context = json.loads(json.loads(request.content)["messages"][1]["content"])
+        requests.append(context)
+        body = {
+            "findings": [{"cwe_id": "CWE-798", "path": path, "start_line": 4, "end_line": 4}]
+        }
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(body)}}]})
+
+    app = create_app(tmp_path / "jobs.sqlite3", transport=httpx.MockTransport(respond))
+    with TestClient(app, base_url="http://localhost") as client:
+        response = client.post(
+            "/api/tasks/upload", data={"mode": mode}, files={"file": (filename, payload)}
+        )
+        assert response.status_code == 202
+        assert response.json()["mode"] == mode
+        url = f"/api/tasks/{response.json()['id']}"
+        scan = _wait(client, url)
+        assert scan["status"] == "succeeded", scan["error"]
+        assert scan["mode"] == mode and scan["scanned_files"] == [path]
+        (finding,) = scan["findings"]
+        expected = ["llm"] if mode == "llm" else ["semgrep", "llm"]
+        assert finding.get("sources", [finding["source"]]) == expected
+        assert _repair(client, scan).status_code == 409
+        assert client.get(f"{url}/report").json()["task"]["mode"] == mode
+
+    (context,) = requests
+    assert context["files"] == {path: source.decode().replace("course-fixture-placeholder", "REDACTED")}
+    assert ("static_findings" in context) == (mode == "hybrid")
+
+
+def test_upload_rejects_invalid_scan_mode(tmp_path):
+    with TestClient(create_app(tmp_path / "jobs.sqlite3"), base_url="http://localhost") as client:
+        response = client.post(
+            "/api/tasks/upload", data={"mode": "unknown"}, files={"file": ("app.py", b"pass")}
+        )
+        assert response.status_code == 400
+        assert client.get("/api/tasks").json() == []
+
+
 @pytest.mark.parametrize(
     ("payload", "message"),
     [

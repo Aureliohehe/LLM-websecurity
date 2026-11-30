@@ -178,9 +178,6 @@ h1:focus {
   border: 1px solid var(--muted);
   border-radius: 50%;
 }
-.connection.online i {
-  background: var(--action);
-}
 
 main {
   max-width: 1592px;

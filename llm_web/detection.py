@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from time import perf_counter
@@ -60,6 +61,7 @@ def detect(
     mode: str,
     *,
     client: httpx.Client | None = None,
+    source_loader: Callable[[Path, list[str]], dict[str, str]] = model.approved_sources,
 ) -> Detection:
     if mode not in MODES:
         raise ValueError(f"Unsupported detection mode: {mode}")
@@ -78,7 +80,7 @@ def detect(
             findings = scanner.scan_static(root, targets)
         if mode in ("llm", "hybrid"):
             stage = "llm"
-            sources = model.approved_sources(root, targets)
+            sources = source_loader(root, targets)
             config = model.ModelConfig.from_environment()
             hints = findings if mode == "hybrid" else None
             if client is None:

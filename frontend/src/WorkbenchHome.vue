@@ -118,7 +118,6 @@ function taskStatus(task: Summary) {
             </p>
           </div>
         </div>
-        <div class="preview-footer">静态教学示例 · 非扫描结果</div>
       </figure>
     </section>
 

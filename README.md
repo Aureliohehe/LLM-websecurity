@@ -92,9 +92,9 @@ npm --prefix frontend run build
 
 打开 `http://127.0.0.1:8000`。选择课程样本和扫描模式，提交扫描并选中告警。静态扫描可直接运行。模型审查和补丁生成使用 `DEEPSEEK_API_KEY` 或兼容服务配置，补丁验证需要上文构建的 Docker 镜像。候选通过验证后可在界面批准或拒绝，批准后可以下载补丁。
 
-也可以从首页点「上传代码」，或在「新建扫描」里切换代码来源。支持单个 `.py` 文件或包含 Python 源码的 `.zip`，其大小上限分别为 1 MB 和 10 MiB。ZIP 最多含 1000 个条目，纳入扫描的 Python 文件解压后合计最多 20 MiB。上传任务使用本地 Semgrep 静态扫描，告警、相对路径和报告可在扫描详情里查看。模型审查和补丁生成适用于已登记的课程样本。
+也可以从首页点「上传代码」，或在「新建扫描」里切换代码来源。支持单个 `.py` 文件或包含 Python 源码的 `.zip`，其大小上限分别为 1 MB 和 10 MiB。ZIP 最多含 1000 个条目，纳入扫描的 Python 文件解压后合计最多 20 MiB。上传任务默认使用本地 Semgrep 静态扫描。选择模型审查或混合检测并开始扫描后，上传的 Python 源码会发送给配置的模型服务。告警、相对路径和报告可在扫描详情里查看。候选补丁生成仅适用于已登记的课程样本。
 
-API 调用可向 `POST /api/tasks/upload` 发送 `multipart/form-data`，在 `file` 字段提供一个文件。接口返回 HTTP 202 和任务 ID，可通过原有的任务详情和报告接口读取结果。
+API 调用可向 `POST /api/tasks/upload` 发送 `multipart/form-data`，在 `file` 字段提供一个文件，在可选的 `mode` 字段指定 `sast`、`llm` 或 `hybrid`。省略 `mode` 时使用 `sast`。接口返回 HTTP 202 和任务 ID，可通过原有的任务详情和报告接口读取结果。
 
 SQLite 默认写入仓库根目录的 `llm-web.sqlite3`，可通过 `LLM_WEB_DB` 指定路径。任务历史、报告和审核结果会在重启后保留。开发界面时可在 API 运行期间执行 `npm --prefix frontend run dev`，Vite 会将 `/api` 请求代理到本机的 `8000` 端口。 [第四步实施计划](docs/step-04-plan.md)
 
