@@ -1,4 +1,3 @@
-import hashlib
 import json
 import os
 import tokenize
@@ -7,7 +6,7 @@ from pathlib import Path
 
 import httpx
 
-from .samples import Sample, development_samples
+from .samples import Sample, development_samples, read_sample_sources
 from .scanner import Finding, FindingEvidence, ScanError
 
 PROMPT_VERSION = "python-review-v4"
@@ -109,19 +108,9 @@ class ModelConfig:
 
 def approved_snapshot(root: Path, targets: list[str]) -> tuple[Sample, dict[str, str]]:
     sample = next((item for item in development_samples() if item.directory == root), None)
-    if sample is None or sorted(sample.file_sha256) != targets:
+    if sample is None:
         raise ScanError("模型模式仅接受已登记的课程开发样本。")
-
-    sources = {}
-    for path in targets:
-        try:
-            content = (root / path).read_text(encoding="utf-8")
-        except (OSError, UnicodeError) as error:
-            raise ScanError("无法读取课程样本源码。") from error
-        if hashlib.sha256(content.encode()).hexdigest() != sample.file_sha256[path]:
-            raise ScanError("课程样本内容与已审核版本不一致。")
-        sources[path] = content
-    return sample, sources
+    return sample, read_sample_sources(sample, targets)
 
 
 def redact_sources(sources: dict[str, str]) -> dict[str, str]:

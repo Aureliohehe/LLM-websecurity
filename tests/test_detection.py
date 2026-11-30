@@ -211,6 +211,8 @@ def test_batch_records_three_modes_and_separates_failures(model_environment):
     assert report["metrics"]["sast"]["f1"] == 1
     assert report["metrics"]["sast"]["token_usage"]["total_tokens"] == {"runs": 12, "total": 0}
     assert report["metrics"]["llm"]["scored"] == 11
+    assert report["metrics"]["llm"]["planned"] == 12
+    assert report["metrics"]["llm"]["coverage"] == pytest.approx(11 / 12)
     assert report["metrics"]["llm"]["token_usage"]["total_tokens"] == {
         "runs": 11, "total": 11 * USAGE["total_tokens"]
     }
@@ -218,6 +220,13 @@ def test_batch_records_three_modes_and_separates_failures(model_environment):
     assert (path_traversal["TP"], path_traversal["failed"], path_traversal["total"]) == (1, 1, 2)
     assert path_traversal["false_positive_rate"] is None
     assert len(report["provenance"]["sample_sha256"]) == 12
+    assert len(report["provenance"]["dataset_sha256"]) == 64
+    common = report["common_success"]
+    assert common["planned_samples"] == 12 and common["scored_samples"] == 11
+    assert "path-traversal-negative" not in common["sample_ids"]
+    for mode in report["summary"]:
+        assert common["by_mode"][mode]["TN"] == 5
+        assert common["by_mode"][mode]["total"] == 11
     (failure,) = [run for run in report["runs"] if run["status"] == "failed"]
     assert failure["stage"] == "llm"
     assert "report" not in failure

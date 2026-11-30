@@ -8,6 +8,7 @@ import httpx
 from .detection import MODES, detect
 from .evaluation import evaluate
 from .repair import repair
+from .samples import SPLITS
 from .scanner import ScanError
 
 
@@ -17,8 +18,9 @@ def main() -> int:
     scan = commands.add_parser("scan", help="review a local Python project")
     scan.add_argument("project", type=Path)
     scan.add_argument("--mode", choices=MODES, default="sast")
-    batch = commands.add_parser("evaluate", help="evaluate the registered development samples")
+    batch = commands.add_parser("evaluate", help="evaluate a registered sample split")
     batch.add_argument("--mode", choices=("all", *MODES), default="all")
+    batch.add_argument("--split", choices=SPLITS, default="development")
     fix = commands.add_parser("repair", help="generate and verify a candidate patch for one finding")
     fix.add_argument("project", type=Path)
     fix.add_argument("--report", type=Path, required=True)
@@ -31,7 +33,7 @@ def main() -> int:
             report = detect(args.project, args.mode).report
             exit_code = 0
         elif args.command == "evaluate":
-            report = evaluate(MODES if args.mode == "all" else (args.mode,))
+            report = evaluate(MODES if args.mode == "all" else (args.mode,), split=args.split)
             exit_code = int(any(mode["failed"] for mode in report["summary"].values()))
         else:
             if args.output_dir.resolve().is_relative_to(args.project.resolve()):

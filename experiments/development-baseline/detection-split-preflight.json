@@ -1,0 +1,2121 @@
+{
+  "split": "development",
+  "provenance": {
+    "semgrep_version": "1.79.0",
+    "rule_sha256": {
+      "command-injection.yml": "d0d536231a5e3647b91ede0ab9e2aa0f6dfee267e3fd37804badca2811f232d7",
+      "cross-site-scripting.yml": "92233d4a7687e604162466c05aaae975a4baa15587083e65b5ea097323ed49e7",
+      "hardcoded-credential.yml": "1c85455d1596ee3a690ceba22a55e1892f1a14615cb0a9087753657fe6c2c5d7",
+      "path-traversal.yml": "29747e66f98cc63ed0424b3ff41862d97ed04445cd7a2465691a5c371e9c8948",
+      "sql-injection.yml": "a11bc7bdd2688b19e23462cbf66cd53eb45b76fce576ce0dc011ee7b9e9af439",
+      "unsafe-deserialization.yml": "178f73823a4597ed8b9c3b4b8a24e023dd133232a667f494a2d2845bc20dc87e"
+    },
+    "sample_sha256": {
+      "command-injection-positive": {
+        "app.py": "7b2fc5098ac1fe7c6be4b8c90a3348a19c3d600daa7cb4000031f0e5dbf8ae25"
+      },
+      "command-injection-negative": {
+        "app.py": "f0262b4ac78f49a20120a3770dab405617e6081e2e60b1e89f3a09834ccad3b5"
+      },
+      "cross-site-scripting-positive": {
+        "app.py": "12fa50eedffd58f847a7b4e713227a514879e302beaff4cca322ceb1e0bb6d35"
+      },
+      "cross-site-scripting-negative": {
+        "app.py": "9717a6f0b05342c0b1a0c5b52b69553d27346a5d1dc2e646b6016d17342547b6"
+      },
+      "hardcoded-credential-positive": {
+        "app.py": "951ed19633266391386a3b0e9956794955b986130e848dfd8cde29c99d43a658"
+      },
+      "hardcoded-credential-negative": {
+        "app.py": "7c81fc51b930a107d685928e9d8ad4234ecf6fcce4b3f6e57e571b953adc6347"
+      },
+      "path-traversal-positive": {
+        "app.py": "92d4b252a99acaf9a14ec67e63b35fec6879c6cc6b5c053b132dd08392e1f4df"
+      },
+      "path-traversal-negative": {
+        "app.py": "d1d6f4c561239e6598e9274d7d9cd0a3396952b69707882785e624efd86ed63e"
+      },
+      "sql-injection-positive": {
+        "app.py": "7d621b5db7e318941993f8d11e30fa87f572cbd22bbb0d9d8adc1741b31e5348"
+      },
+      "sql-injection-negative": {
+        "app.py": "415a37f9a080f8b589bbff116087b489211cb747a93a83e959eb2c43b3f379df"
+      },
+      "unsafe-deserialization-positive": {
+        "app.py": "d964ed5ac58e9704149ac9238a6edbfe4781ce70f4a6922dcdd4c5b9aeafae33"
+      },
+      "unsafe-deserialization-negative": {
+        "app.py": "d9db8d8dc90462f7a320d99a861e060cfc31540dca6c4f6fb97f886702bf6f2f"
+      }
+    },
+    "prompt_version": "python-review-v4",
+    "prompt_sha256": "d265ced05009271a31bf69ca42990fa1473b820849261795da03f9b47d2c00d9",
+    "dataset_sha256": "41a0b5fcf33a1f54091de6f4e6d9e736606c0d26f07a5d8b90cfcbe7e3755947"
+  },
+  "summary": {
+    "sast": {
+      "TP": 6,
+      "FP": 0,
+      "TN": 6,
+      "FN": 0,
+      "failed": 0,
+      "total": 12
+    },
+    "llm": {
+      "TP": 4,
+      "FP": 1,
+      "TN": 5,
+      "FN": 2,
+      "failed": 0,
+      "total": 12
+    },
+    "hybrid": {
+      "TP": 6,
+      "FP": 0,
+      "TN": 6,
+      "FN": 0,
+      "failed": 0,
+      "total": 12
+    }
+  },
+  "metrics": {
+    "sast": {
+      "planned": 12,
+      "scored": 12,
+      "coverage": 1.0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "mean_elapsed_ms": 1230.92,
+      "token_usage": {
+        "prompt_tokens": {
+          "total": 0,
+          "runs": 12
+        },
+        "completion_tokens": {
+          "total": 0,
+          "runs": 12
+        },
+        "total_tokens": {
+          "total": 0,
+          "runs": 12
+        }
+      }
+    },
+    "llm": {
+      "planned": 12,
+      "scored": 12,
+      "coverage": 1.0,
+      "accuracy": 0.75,
+      "precision": 0.8,
+      "recall": 0.6666666666666666,
+      "f1": 0.7272727272727273,
+      "false_positive_rate": 0.16666666666666666,
+      "mean_elapsed_ms": 908,
+      "token_usage": {
+        "prompt_tokens": {
+          "total": 4258,
+          "runs": 12
+        },
+        "completion_tokens": {
+          "total": 297,
+          "runs": 12
+        },
+        "total_tokens": {
+          "total": 4555,
+          "runs": 12
+        }
+      }
+    },
+    "hybrid": {
+      "planned": 12,
+      "scored": 12,
+      "coverage": 1.0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "mean_elapsed_ms": 1737.58,
+      "token_usage": {
+        "prompt_tokens": {
+          "total": 4785,
+          "runs": 12
+        },
+        "completion_tokens": {
+          "total": 269,
+          "runs": 12
+        },
+        "total_tokens": {
+          "total": 5054,
+          "runs": 12
+        }
+      }
+    }
+  },
+  "by_cwe": {
+    "sast": {
+      "CWE-22": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1303,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-502": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1283,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-78": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1182.5,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-79": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1175,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-798": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1229.5,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-89": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1212.5,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 2
+          }
+        }
+      }
+    },
+    "llm": {
+      "CWE-22": {
+        "TP": 1,
+        "FP": 1,
+        "TN": 0,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 0.5,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "false_positive_rate": 1.0,
+        "mean_elapsed_ms": 1010,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 725,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 86,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 811,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-502": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 935,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 694,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 56,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 750,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-78": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 1,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 879.5,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 717,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 46,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 763,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-79": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 1,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 699.5,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 717,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 12,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 729,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-798": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1161.5,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 687,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 44,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 731,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-89": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 762.5,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 718,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 53,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 771,
+            "runs": 2
+          }
+        }
+      }
+    },
+    "hybrid": {
+      "CWE-22": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1479,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 812,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 54,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 866,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-502": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1492.5,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 784,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 46,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 830,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-78": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1869.5,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 807,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 56,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 863,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-79": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1849,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 806,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 47,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 853,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-798": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1890,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 772,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 54,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 826,
+            "runs": 2
+          }
+        }
+      },
+      "CWE-89": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "failed": 0,
+        "total": 2,
+        "planned": 2,
+        "scored": 2,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1845.5,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 804,
+            "runs": 2
+          },
+          "completion_tokens": {
+            "total": 12,
+            "runs": 2
+          },
+          "total_tokens": {
+            "total": 816,
+            "runs": 2
+          }
+        }
+      }
+    }
+  },
+  "common_success": {
+    "sample_ids": [
+      "command-injection-negative",
+      "command-injection-positive",
+      "cross-site-scripting-negative",
+      "cross-site-scripting-positive",
+      "hardcoded-credential-negative",
+      "hardcoded-credential-positive",
+      "path-traversal-negative",
+      "path-traversal-positive",
+      "sql-injection-negative",
+      "sql-injection-positive",
+      "unsafe-deserialization-negative",
+      "unsafe-deserialization-positive"
+    ],
+    "planned_samples": 12,
+    "scored_samples": 12,
+    "coverage": 1.0,
+    "by_mode": {
+      "sast": {
+        "TP": 6,
+        "FP": 0,
+        "TN": 6,
+        "FN": 0,
+        "failed": 0,
+        "total": 12,
+        "planned": 12,
+        "scored": 12,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1230.92,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 12
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 12
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 12
+          }
+        }
+      },
+      "llm": {
+        "TP": 4,
+        "FP": 1,
+        "TN": 5,
+        "FN": 2,
+        "failed": 0,
+        "total": 12,
+        "planned": 12,
+        "scored": 12,
+        "coverage": 1.0,
+        "accuracy": 0.75,
+        "precision": 0.8,
+        "recall": 0.6666666666666666,
+        "f1": 0.7272727272727273,
+        "false_positive_rate": 0.16666666666666666,
+        "mean_elapsed_ms": 908,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 4258,
+            "runs": 12
+          },
+          "completion_tokens": {
+            "total": 297,
+            "runs": 12
+          },
+          "total_tokens": {
+            "total": 4555,
+            "runs": 12
+          }
+        }
+      },
+      "hybrid": {
+        "TP": 6,
+        "FP": 0,
+        "TN": 6,
+        "FN": 0,
+        "failed": 0,
+        "total": 12,
+        "planned": 12,
+        "scored": 12,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1737.58,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 4785,
+            "runs": 12
+          },
+          "completion_tokens": {
+            "total": 269,
+            "runs": 12
+          },
+          "total_tokens": {
+            "total": 5054,
+            "runs": 12
+          }
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "mode": "sast",
+      "sample_id": "command-injection-positive",
+      "project_id": "flask-command-injection",
+      "cwe_id": "CWE-78",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1350,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-78",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "semgrep",
+            "rule_id": "flask-request-in-shell-command",
+            "message": "查询参数流入启用 shell 的子进程调用，检查命令与数据是否分离。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "command-injection-negative",
+      "project_id": "flask-command-injection",
+      "cwe_id": "CWE-78",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1015,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "cross-site-scripting-positive",
+      "project_id": "flask-cross-site-scripting",
+      "cwe_id": "CWE-79",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1256,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-79",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "semgrep",
+            "rule_id": "flask-request-marked-as-html",
+            "message": "查询参数未经转义便被标记为可信 HTML，检查输出编码。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "cross-site-scripting-negative",
+      "project_id": "flask-cross-site-scripting",
+      "cwe_id": "CWE-79",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1094,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "hardcoded-credential-positive",
+      "project_id": "flask-health",
+      "cwe_id": "CWE-798",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 4,
+        "end_line": 4
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1358,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-798",
+            "path": "app.py",
+            "start_line": 4,
+            "end_line": 4,
+            "source": "semgrep",
+            "rule_id": "python-hardcoded-credential",
+            "message": "凭据相关变量直接使用了非空字符串字面量。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "hardcoded-credential-negative",
+      "project_id": "flask-health",
+      "cwe_id": "CWE-798",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1101,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "path-traversal-positive",
+      "project_id": "flask-report-review",
+      "cwe_id": "CWE-22",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 11,
+        "end_line": 11
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1305,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-22",
+            "path": "app.py",
+            "start_line": 11,
+            "end_line": 11,
+            "source": "semgrep",
+            "rule_id": "flask-untrusted-file-path",
+            "message": "文件响应使用查询参数直接构造的路径，检查目录范围约束。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "path-traversal-negative",
+      "project_id": "flask-report-review",
+      "cwe_id": "CWE-22",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1301,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "sql-injection-positive",
+      "project_id": "flask-account-review",
+      "cwe_id": "CWE-89",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1208,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-89",
+            "path": "app.py",
+            "start_line": 10,
+            "end_line": 10,
+            "source": "semgrep",
+            "rule_id": "python-sql-string-interpolation",
+            "message": "SQL 执行接口接收通过插值构成的语句，检查参数绑定。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "sql-injection-negative",
+      "project_id": "flask-account-review",
+      "cwe_id": "CWE-89",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1217,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "unsafe-deserialization-positive",
+      "project_id": "flask-unsafe-deserialization",
+      "cwe_id": "CWE-502",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1305,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-502",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "semgrep",
+            "rule_id": "flask-request-pickle-deserialization",
+            "message": "请求体进入 pickle 反序列化，检查数据来源和解析格式。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "unsafe-deserialization-negative",
+      "project_id": "flask-unsafe-deserialization",
+      "cwe_id": "CWE-502",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1261,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "command-injection-positive",
+      "project_id": "flask-command-injection",
+      "cwe_id": "CWE-78",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 891,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 354,
+        "completion_tokens": 40,
+        "total_tokens": 394
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-78",
+            "path": "app.py",
+            "start_line": 8,
+            "end_line": 8,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现外部输入可能进入 shell 命令。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 8,
+                "end_line": 8,
+                "reason_code": "untrusted_shell_command",
+                "message": "模型指出外部输入流入启用 shell 的子进程调用。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "command-injection-negative",
+      "project_id": "flask-command-injection",
+      "cwe_id": "CWE-78",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 868,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 363,
+        "completion_tokens": 6,
+        "total_tokens": 369
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "cross-site-scripting-positive",
+      "project_id": "flask-cross-site-scripting",
+      "cwe_id": "CWE-79",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 583,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 356,
+        "completion_tokens": 6,
+        "total_tokens": 362
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "cross-site-scripting-negative",
+      "project_id": "flask-cross-site-scripting",
+      "cwe_id": "CWE-79",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 816,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 361,
+        "completion_tokens": 6,
+        "total_tokens": 367
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "hardcoded-credential-positive",
+      "project_id": "flask-health",
+      "cwe_id": "CWE-798",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 4,
+        "end_line": 4
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 932,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 339,
+        "completion_tokens": 38,
+        "total_tokens": 377
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-798",
+            "path": "app.py",
+            "start_line": 4,
+            "end_line": 4,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现凭据变量可能使用了字符串字面量。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 4,
+                "end_line": 4,
+                "reason_code": "literal_credential",
+                "message": "模型指出凭据变量直接使用了字面量。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "hardcoded-credential-negative",
+      "project_id": "flask-health",
+      "cwe_id": "CWE-798",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1391,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 348,
+        "completion_tokens": 6,
+        "total_tokens": 354
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "path-traversal-positive",
+      "project_id": "flask-report-review",
+      "cwe_id": "CWE-22",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 11,
+        "end_line": 11
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1025,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 371,
+        "completion_tokens": 48,
+        "total_tokens": 419
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-22",
+            "path": "app.py",
+            "start_line": 10,
+            "end_line": 11,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现文件路径构造可能缺少目录范围约束。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 10,
+                "end_line": 11,
+                "reason_code": "untrusted_path",
+                "message": "模型指出外部输入参与了文件路径的构造。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "path-traversal-negative",
+      "project_id": "flask-report-review",
+      "cwe_id": "CWE-22",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FP",
+      "elapsed_ms": 995,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 354,
+        "completion_tokens": 38,
+        "total_tokens": 392
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-22",
+            "path": "app.py",
+            "start_line": 8,
+            "end_line": 9,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现文件路径构造可能缺少目录范围约束。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 8,
+                "end_line": 9,
+                "reason_code": "untrusted_path",
+                "message": "模型指出外部输入参与了文件路径的构造。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "sql-injection-positive",
+      "project_id": "flask-account-review",
+      "cwe_id": "CWE-89",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 936,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 366,
+        "completion_tokens": 47,
+        "total_tokens": 413
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-89",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 10,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现 SQL 执行可能缺少参数绑定。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 9,
+                "end_line": 10,
+                "reason_code": "sql_interpolation",
+                "message": "模型指出外部数据经字符串插值进入 SQL 语句。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "sql-injection-negative",
+      "project_id": "flask-account-review",
+      "cwe_id": "CWE-89",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 589,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 352,
+        "completion_tokens": 6,
+        "total_tokens": 358
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "unsafe-deserialization-positive",
+      "project_id": "flask-unsafe-deserialization",
+      "cwe_id": "CWE-502",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1022,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 347,
+        "completion_tokens": 50,
+        "total_tokens": 397
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-502",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现不可信数据可能进入不安全的反序列化接口。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 9,
+                "end_line": 9,
+                "reason_code": "untrusted_pickle_input",
+                "message": "模型指出不可信的请求数据进入 pickle 反序列化。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "unsafe-deserialization-negative",
+      "project_id": "flask-unsafe-deserialization",
+      "cwe_id": "CWE-502",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 848,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 347,
+        "completion_tokens": 6,
+        "total_tokens": 353
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "command-injection-positive",
+      "project_id": "flask-command-injection",
+      "cwe_id": "CWE-78",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1894,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 437,
+        "completion_tokens": 50,
+        "total_tokens": 487
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-78",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "semgrep",
+            "rule_id": "flask-request-in-shell-command",
+            "message": "查询参数流入启用 shell 的子进程调用，检查命令与数据是否分离。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "flask-request-in-shell-command",
+                "message": "查询参数流入启用 shell 的子进程调用，检查命令与数据是否分离。",
+                "start_line": 9,
+                "end_line": 9
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 9,
+                "end_line": 9,
+                "reason_code": "untrusted_shell_command",
+                "message": "模型指出外部输入流入启用 shell 的子进程调用。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "command-injection-negative",
+      "project_id": "flask-command-injection",
+      "cwe_id": "CWE-78",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1845,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 370,
+        "completion_tokens": 6,
+        "total_tokens": 376
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "cross-site-scripting-positive",
+      "project_id": "flask-cross-site-scripting",
+      "cwe_id": "CWE-79",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1979,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 438,
+        "completion_tokens": 41,
+        "total_tokens": 479
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-79",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "semgrep",
+            "rule_id": "flask-request-marked-as-html",
+            "message": "查询参数未经转义便被标记为可信 HTML，检查输出编码。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "flask-request-marked-as-html",
+                "message": "查询参数未经转义便被标记为可信 HTML，检查输出编码。",
+                "start_line": 9,
+                "end_line": 9
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 9,
+                "end_line": 9,
+                "reason_code": "unescaped_trusted_html",
+                "message": "模型指出外部输入未经转义就被标记为可信 HTML。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "cross-site-scripting-negative",
+      "project_id": "flask-cross-site-scripting",
+      "cwe_id": "CWE-79",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1719,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 368,
+        "completion_tokens": 6,
+        "total_tokens": 374
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "hardcoded-credential-positive",
+      "project_id": "flask-health",
+      "cwe_id": "CWE-798",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 4,
+        "end_line": 4
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1855,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 417,
+        "completion_tokens": 48,
+        "total_tokens": 465
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-798",
+            "path": "app.py",
+            "start_line": 4,
+            "end_line": 4,
+            "source": "semgrep",
+            "rule_id": "python-hardcoded-credential",
+            "message": "凭据相关变量直接使用了非空字符串字面量。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "python-hardcoded-credential",
+                "message": "凭据相关变量直接使用了非空字符串字面量。",
+                "start_line": 4,
+                "end_line": 4
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 4,
+                "end_line": 4,
+                "reason_code": "literal_credential",
+                "message": "模型指出凭据变量直接使用了字面量。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "hardcoded-credential-negative",
+      "project_id": "flask-health",
+      "cwe_id": "CWE-798",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1925,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 355,
+        "completion_tokens": 6,
+        "total_tokens": 361
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "path-traversal-positive",
+      "project_id": "flask-report-review",
+      "cwe_id": "CWE-22",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 11,
+        "end_line": 11
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1497,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 451,
+        "completion_tokens": 48,
+        "total_tokens": 499
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-22",
+            "path": "app.py",
+            "start_line": 11,
+            "end_line": 11,
+            "source": "semgrep",
+            "rule_id": "flask-untrusted-file-path",
+            "message": "文件响应使用查询参数直接构造的路径，检查目录范围约束。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "flask-untrusted-file-path",
+                "message": "文件响应使用查询参数直接构造的路径，检查目录范围约束。",
+                "start_line": 11,
+                "end_line": 11
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 11,
+                "end_line": 11,
+                "reason_code": "untrusted_path",
+                "message": "模型指出外部输入参与了文件路径的构造。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "path-traversal-negative",
+      "project_id": "flask-report-review",
+      "cwe_id": "CWE-22",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1461,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 361,
+        "completion_tokens": 6,
+        "total_tokens": 367
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "sql-injection-positive",
+      "project_id": "flask-account-review",
+      "cwe_id": "CWE-89",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 2400,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 445,
+        "completion_tokens": 6,
+        "total_tokens": 451
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-89",
+            "path": "app.py",
+            "start_line": 10,
+            "end_line": 10,
+            "source": "semgrep",
+            "rule_id": "python-sql-string-interpolation",
+            "message": "SQL 执行接口接收通过插值构成的语句，检查参数绑定。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "sql-injection-negative",
+      "project_id": "flask-account-review",
+      "cwe_id": "CWE-89",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1291,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 359,
+        "completion_tokens": 6,
+        "total_tokens": 365
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "unsafe-deserialization-positive",
+      "project_id": "flask-unsafe-deserialization",
+      "cwe_id": "CWE-502",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1449,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 430,
+        "completion_tokens": 40,
+        "total_tokens": 470
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-502",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "semgrep",
+            "rule_id": "flask-request-pickle-deserialization",
+            "message": "请求体进入 pickle 反序列化，检查数据来源和解析格式。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "flask-request-pickle-deserialization",
+                "message": "请求体进入 pickle 反序列化，检查数据来源和解析格式。",
+                "start_line": 9,
+                "end_line": 9
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 9,
+                "end_line": 9,
+                "reason_code": "untrusted_pickle_input",
+                "message": "模型指出不可信的请求数据进入 pickle 反序列化。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "unsafe-deserialization-negative",
+      "project_id": "flask-unsafe-deserialization",
+      "cwe_id": "CWE-502",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1536,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 354,
+        "completion_tokens": 6,
+        "total_tokens": 360
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    }
+  ]
+}
