@@ -4,7 +4,19 @@
 
 \usepackage[top=2.54cm,bottom=2.54cm,left=3.17cm,right=3.17cm]{geometry}
 \usepackage{array,tabularx,multirow,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\tikzset{
+  report box/.style={draw=black!65, rounded corners=2pt, fill=blue!5,
+    align=center, text width=31mm, minimum height=9mm, inner sep=3pt, font=\small},
+  report edge/.style={-{Stealth[length=2mm]}, draw=black!75, semithick},
+  report label/.style={font=\footnotesize, fill=white, inner sep=1.5pt},
+  external box/.style={report box, fill=black!6, densely dashed},
+  flow box/.style={report box, text width=44mm},
+  flow side/.style={report box, fill=black!5, text width=21mm, font=\footnotesize}
+}
 
 % 优先使用 Word 要求的字体。缺少相应字体时，使用 TeX Live 自带替代字体。
 \IfFontExistsTF{SimSun}{
@@ -40,19 +52,16 @@
 }
 
 % 修改以下封面信息。按需将 \showrubrictrue 改为 \showrubricfalse 以隐藏评分页。
-\newcommand{\reporttitle}{题目}
+\newcommand{\reporttitle}{基于大语言模型与静态分析的\par Web 源码安全检测与修复系统}
 \newcommand{\studentname}{}
 \newcommand{\studentid}{}
 \newcommand{\coursename}{网络空间安全技术}
 \newcommand{\instructor}{}
-\newcommand{\reportdate}{二〇二六年 XX月 XX日}
+\newcommand{\reportdate}{\rule{5cm}{0.4pt}}
 \newif\ifshowrubric
 \showrubrictrue
 
 \newcommand{\covervalue}[1]{\underline{\makebox[7.5cm][c]{\strut #1}}}
-\newcommand{\figureplaceholder}[1]{%
-  \fbox{\parbox[c][2.8cm][c]{.82\linewidth}{\centering #1}}%
-}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
 
 \begin{document}
@@ -137,63 +146,111 @@
 \pagestyle{plain}
 \songti\zihao{5}
 
-% 将方括号内的填写提示替换为报告内容。
 \section{引言与背景}
 
 \subsection{问题描述}
-［介绍 Web 代码的安全背景、实践所针对的问题，以及使用大语言模型辅助检测与修复的必要性。引用示例\cite{sample-zh,sample-en}。］
+Web 应用经常将请求数据交给数据库查询、文件访问、模板渲染或解析组件。开发者需要判断输入是否经过了适合当前用途的校验、约束或转义。CWE 为描述这些软件弱点提供统一分类，便于归并不同工具输出的同类告警\cite{mitre-cwe}。
+
+规则扫描能给出可复核的命中位置，但覆盖范围受规则描述的代码形态约束。模型可以结合邻近代码理解上下文，同时可能返回错误的位置、无法解析的结果或改变正常行为的补丁。本实践比较两种检测方式及其组合，并用可重复的检查约束候选补丁。
 
 \subsection{实践目标与预期结果}
-［说明实践目标、系统的输入与输出、功能范围和预期成果。］
+系统以 Python Web 源码为输入，支持已登记的课程样本、单个 Python 文件和包含 Python 源码的 ZIP。扫描输出包含文件、行区间、CWE、风险等级和分来源证据。检测覆盖路径遍历、操作系统命令注入、跨站脚本、SQL 注入、不安全反序列化和硬编码凭据六类代表性形态。候选补丁与隔离验证覆盖其中已有测试用例的路径遍历、SQL 注入和硬编码凭据课程样本。
+
+实践包含三种检测模式的对照实验，以及固定告警输入和按检测结果触发修复的开发集实验。输出保留原始记录、验证阶段和人工审核状态，便于复算指标并定位失败原因。
 
 \section{设计与实现}
 
 \subsection{系统设计}
 
 \subsubsection{系统架构}
-［说明系统的模块划分、模块职责和接口，结合图~\ref{fig:architecture} 说明模块之间的关系。］
+图~\ref{fig:architecture} 展示工作台的调用和数据关系。Vue 前端提供提交、任务列表、告警证据和补丁审查。FastAPI 接收请求并登记任务，SQLite 保存状态、扫描快照摘要、报告、候选差异和审核决定。后台工作线程执行检测与修复，并将进度和结果写回任务库。命令行扫描、修复与批量评估复用检测和修复模块。
 
 \begin{figure}[htbp]
   \centering
-  % 用下列命令替换占位框，并填入真实的图片路径。
-  % \includegraphics[width=.85\linewidth]{architecture.pdf}
-  \figureplaceholder{在此插入系统架构图}
+  \begin{tikzpicture}
+    \node[report box] (vue) at (0,3.9) {Vue 工作台\\任务、证据与审核};
+    \node[report box] (api) at (4.4,3.9) {FastAPI 后端\\任务与报告接口};
+    \node[report box] (db) at (8.8,3.9) {SQLite\\任务与审核记录};
+    \node[report box] (worker) at (4.4,2.5) {后台任务线程\\读取输入与保存结果};
+    \node[report box] (sast) at (0,1) {Semgrep\\本地规则扫描};
+    \node[report box] (detect) at (4.4,1) {检测模块\\模型审查与告警合并};
+    \node[report box] (repair) at (8.8,1) {修复模块\\生成候选差异};
+    \node[external box] (model) at (4.4,-.55) {模型服务\\DeepSeek 或兼容服务};
+    \node[external box] (docker) at (8.8,-.55) {本地 Docker\\隔离验证候选补丁};
+    \draw[report edge,<->] (vue) -- (api);
+    \draw[report edge,<->] (api) -- (db);
+    \draw[report edge] (api) -- (worker);
+    \draw[report edge,<->] (worker.east) -| (db.south);
+    \draw[report edge] (worker.south) -- (detect.north);
+    \draw[report edge] (worker.south east) -- ++(.75,-.43) -| (repair.north);
+    \draw[report edge,<->] (detect) -- (sast);
+    \draw[report edge,<->] (detect) -- (model);
+    \draw[report edge,<->] (repair.south) -- (docker.north);
+    \draw[report edge,<->] (repair.south west) |- (model.east);
+  \end{tikzpicture}
   \caption{系统架构图}
   \label{fig:architecture}
 \end{figure}
 
 \subsubsection{功能流程}
-［结合图~\ref{fig:workflow} 说明从代码输入到生成检测报告、修复建议和验证结果的流程。］
+如图~\ref{fig:workflow} 所示，用户先选择代码来源和检测方式，再根据告警证据选择可修复的告警。修复以保存的扫描快照为依据。候选通过容器验证后进入待审核状态，用户批准后可从工作台下载。验证失败或审核拒绝时，页面保留状态与可用报告。
 
 \begin{figure}[htbp]
   \centering
-  % \includegraphics[width=.85\linewidth]{workflow.pdf}
-  \figureplaceholder{在此插入功能流程图}
+  \begin{tikzpicture}
+    \node[flow box] (start) at (0,0) {选择课程样本或上传源码};
+    \node[flow box] (input) at (0,-1.25) {校验输入与登记源码摘要};
+    \node[flow box] (scan) at (0,-2.5) {静态、模型或混合检测};
+    \node[flow box] (evidence) at (0,-3.75) {展示报告与分来源证据};
+    \node[flow box] (select) at (0,-5) {选择有验证用例的告警};
+    \node[flow box] (generate) at (5.9,0) {读取同一源码快照并生成补丁};
+    \node[flow box] (check) at (5.9,-1.25) {隔离容器逐项验证};
+    \node[flow box] (review) at (5.9,-2.85) {待人工审核};
+    \node[flow box] (download) at (5.9,-4.55) {可下载已批准补丁};
+    \node[flow side] (reject) at (10.1,-2.85) {保留审核拒绝};
+    \node[flow side] (fail) at (10.1,-1.25) {记录失败阶段\\符合条件时重试一次};
+    \draw[report edge] (start) -- (input);
+    \draw[report edge] (input) -- (scan);
+    \draw[report edge] (scan) -- (evidence);
+    \draw[report edge] (evidence) -- (select);
+    \draw[report edge] (select.east) -- ++(.60,0) |- (generate.west);
+    \draw[report edge] (generate) -- (check);
+    \draw[report edge] (check) -- node[report label,right] {通过} (review);
+    \draw[report edge] (check) -- node[report label,above] {失败} (fail);
+    \draw[report edge] (review) -- node[report label,right] {批准} (download);
+    \draw[report edge] (review) -- node[report label,above] {拒绝} (reject);
+  \end{tikzpicture}
   \caption{功能流程图}
   \label{fig:workflow}
 \end{figure}
 
 \subsection{技术选型}
-［列出实际使用的语言、框架、模型和工具，说明各项技术的用途和选择依据。］
+后端采用 Python~3.12、FastAPI 和 SQLite，便于让命令行、批量评估和本地 Web 工作台共用分析逻辑。前端使用 Vue~3 和 TypeScript，将任务状态、证据与差异分开呈现。静态检测使用 Semgrep~1.79.0，结合语法模式和污点规则，为告警保留规则编号和位置\cite{semgrep-taint}。模型实验使用 DeepSeek 的 \texttt{deepseek-flash}。请求 JSON 输出后，程序仍对返回字段与源码行号做本地校验\cite{deepseek-json}。Docker 用于隔离候选代码的动态检查，通过独立文件系统和资源限制约束验证进程\cite{docker-run}。
 
 \subsection{实现过程}
 
 \subsubsection{漏洞检测}
-［说明本模块如何接收待审查代码、记录检测结果，以及输出哪些字段。］
+预处理枚举可扫描的 Python 文件，并保存相对路径与内容摘要。静态模式运行 Semgrep。模型模式仅将本轮授权的源码交给模型。混合模式先执行静态扫描，再将静态发现作为模型输入的参考。融合逻辑按相同文件、相同 CWE 和行区间重叠合并告警，保留 Semgrep 的规则与命中位置，以及模型的独立位置和受支持的依据代码。两路均未命中的样本可返回空报告。风险等级采用项目定义的 CWE 默认映射，任务列表展示已评级告警的最高值。
 
 \subsubsection{修复代码生成}
-［说明本模块如何接收检测结果、生成并记录修复建议。］
+修复模块读取扫描报告中的选定告警，并核对当前课程样本的文件摘要。模型接收脱敏源码、定位信息和对应的防护要求。后端校验模型返回的文件和内容，再用原快照计算统一差异。候选必须触及告警行区间，生成过程保留原文件。可重试的候选或验证失败最多反馈一次，报告逐次记录模型用量、耗时及停止阶段。
 
 \subsubsection{修复结果验证}
-［说明修复后的代码如何接受回归测试与人工复核，以及如何记录验证结论。］
+隔离容器先检查原样本的业务基线，再依次检查补丁应用、Python 语法、Semgrep 复检、正常业务回归和防护断言。只有全部通过的候选才进入待审核状态。工作台显示逐项状态与差异，审核者可批准或拒绝，批准后开放补丁下载。用户在工作台的决定与检测、修复报告分别保存。
 
 \subsubsection{源代码与配置}
-［列出源码目录、依赖与版本、配置文件和运行入口。提交完整、可运行的源代码及必要的配置文件。］
+后端、命令行和规则位于 \path{llm_web/}。前端位于 \path{frontend/}，使用锁文件固定依赖。
+
+验证镜像和固定测试保存在 \path{repair_validation/}。样本和标注保存在 \path{fixtures/}。
+
+后端依赖清单为 \path{requirement.txt}。仓库 README 说明安装、镜像准备和启动方式。模型密钥由后端环境变量读取。
 
 \section{安全性分析}
 
 \subsection{检测机制的安全性}
-［说明检测机制的优势、适用范围与局限，并结合实际观察分析误报和漏报。］
+本地 API 按同源访问约束请求。上传入口限制文件类型和体积，拒绝越界路径与链接条目。任务完成后应用清空上传载荷字段。静态扫描留在本地，只有用户选择模型或混合模式并提交任务时，上传源码才会发送到配置的模型服务。课程样本的固定示例凭据在模型请求前替换，证据页面只在文件摘要校验通过后展示课程样本的局部上下文。
+
+模型输出按不可信数据处理。检测阶段验证 CWE、文件和行区间。修复阶段检查候选文件、修改范围与原始快照。动态检查在禁网、非特权和受资源限制的容器中执行，补丁只应用到临时副本。验证结论反映固定规则与测试的覆盖范围，人工审查仍需核对补丁语义。实验中出现的输出校验失败、位置偏差和漏报分别记录在结果部分。
 
 \section{实验与测试}
 
@@ -244,15 +301,41 @@
 
 混合组补中了静态组漏报的三个样本，分别属于 CWE-78、CWE-89 和 CWE-502。模型组将一个采用目录约束的文件发送样本误报为路径遍历，并有一次同类告警的报告行与标注行相邻，按位置规则计为漏报。混合组在路径遍历、跨站脚本和硬编码凭据的部分样本上仍有漏报。样本均为课程自编代码片段，结论适用于本次冻结集。
 
-修复流程另以开发集样本验证。一个模型生成的候选补丁首次通过全部六项容器检查，经测试脚本提交批准后可以下载。受控失败候选两次停在语法检查，下载接口拒绝提供补丁。这两条记录用于验证流程行为。正式检测批次未测定修复通过率。
+\subsection{修复实验与案例}
+
+修复实验使用 CWE-22、CWE-89 和 CWE-798 各一个阳性开发样本，两组共用同一模型、修复提示词和隔离验证镜像。固定输入直接以人工标注的文件与行区间发起修复，三个样本均在首次尝试通过六项检查，平均修复耗时 4.04 秒，合计 1\,091 Token。端到端对照只把命中主 CWE、文件和标注行区间的首条告警送入修复。通过率以各模式的三个阳性样本为分母，漏检和失败都留在分母中。
+
+\begin{table}[htbp]
+  \centering
+  \caption{三类开发样本的端到端修复结果}
+  \label{tab:repair-results}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\linewidth}{@{}>{\centering\arraybackslash}Xccccc@{}}
+    \hline
+    检测模式 & 命中 & 发起修复 & 通过 / 阳性 & 修复失败 & 平均修复耗时（秒） \\
+    \hline
+    静态扫描 & 3 & 3 & 2/3 & 1 & 3.41 \\
+    模型审查 & 1 & 1 & 1/3 & 0 & 3.91 \\
+    混合检测 & 3 & 3 & 3/3 & 0 & 4.01 \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+表~\ref{tab:repair-results} 的平均耗时以已发起修复的任务为分母。纯模型组漏检了路径遍历和 SQL 注入样本。静态组命中 SQL 注入样本的 \texttt{app.py} 第 10 行，但修复模型返回无效 JSON，任务在生成补丁前终止。两轮共发起 10 个修复任务，9 个候选进入业务回归并通过，其余任务停在模型阶段。
+
+混合组的硬编码凭据样本命中 \texttt{app.py} 第 4 行。候选改为从指定环境变量读取值，保持健康检查接口的行为。第一次尝试通过六项容器检查，修复耗时 3.57 秒，生成使用 335 Token，记录状态为待审核。另一次工作台演示中，测试脚本提交批准决定后，验证下载差异与待审内容一致。受控失败演示提供语法不完整的候选，两次均停在语法检查，下载接口均拒绝提供补丁。
+
+正式检测的原始记录保存在实验目录下的 \path{frozen-evaluation/}。三类修复的记录保存在 \path{development-repair/}。两类实验的复跑命令随各自报告目录保存。
+
+依照仓库 README 启动工作台后，可选择硬编码凭据阳性样本，在混合模式完成扫描，从告警证据进入补丁验证和审核。
 
 \section{总结与展望}
 
 \subsection{实践总结}
-［概括完成的工作、主要结果和实践收获。］
+本实践实现了 Python 源码输入、三种检测、按来源展示证据、候选生成、隔离验证和人工审核。冻结评估中，在三组共同成功的 29 个样本上，混合检测 F1 为 0.857，静态扫描为 0.737，模型审查为 0.471。混合检测获得更高召回率，同时增加了运行时间和模型开销。三类开发样本的固定输入修复均通过，端到端结果还受到检测是否命中以及模型能否返回有效候选的影响。
 
 \subsection{改进与展望}
-［结合实验结果提出具体的改进方向和后续验证计划。］
+后续优先在新的开发集上区分 CWE、文件路径和行区间的校验失败，检验显式行号能否减少定位偏差。对当前漏检样本涉及的代码形态补充静态规则，并在独立的后续评估版本中验证。修复实验目前每类只有一个阳性开发样本，后续可补充验证用例与重复运行，单独报告候选生成、验证、人工审核及实际采用的结果。
 
 % 将示例条目替换为实际引用的文献，并按首次引用顺序排列。
 % 作者不超过三位时全部列出，多于三位时列前三位，后加“等”或“et al”。
@@ -276,8 +359,10 @@
 \renewcommand{\refname}{参考文献}
 \songti\zihao{-5}
 \begin{thebibliography}{99}
-  \bibitem{sample-zh} ［中文作者］．［题名］[J]．［刊名］．［年］，［卷］（［期］）：［页码］．
-  \bibitem{sample-en} [Surname I]. [Book title][M]. [Place]: [Publisher], [Year].
+  \bibitem{mitre-cwe} MITRE. Common Weakness Enumeration: Frequently Asked Questions[EB/OL]. [2026-11-30]. \url{https://cwe.mitre.org/about/faq.html}.
+  \bibitem{semgrep-taint} Semgrep. Taint analysis overview[EB/OL]. [2026-11-30]. \url{https://docs.semgrep.dev/writing-rules/data-flow/taint-mode/overview}.
+  \bibitem{deepseek-json} DeepSeek. JSON Output[EB/OL]. [2026-11-30]. \url{https://api-docs.deepseek.com/guides/json_mode/}.
+  \bibitem{docker-run} Docker. Running containers[EB/OL]. [2026-11-30]. \url{https://docs.docker.com/engine/containers/run/}.
 \end{thebibliography}
 \endgroup
 
