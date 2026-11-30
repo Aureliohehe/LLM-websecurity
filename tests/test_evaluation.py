@@ -8,7 +8,7 @@ import pytest
 from llm_web import samples
 from llm_web.__main__ import main
 from llm_web.detection import DetectionError, detect
-from llm_web.evaluation import evaluate
+from llm_web.evaluation import evaluate, freeze_evaluation
 from llm_web.scanner import ScanError
 
 
@@ -38,6 +38,9 @@ def test_evaluation_split_uses_only_registered_sources(registry, monkeypatch):
     monkeypatch.setenv("LLM_WEB_API_BASE", "https://model.example.test/v1")
     monkeypatch.setenv("LLM_WEB_MODEL", "test-model")
     monkeypatch.setenv("LLM_WEB_API_KEY", "test-placeholder-key")
+    freeze_path = manifest.parent / "freeze.json"
+    freeze = freeze_evaluation(freeze_path)
+    assert "test-placeholder-key" not in freeze_path.read_text()
     contexts = []
 
     def respond(request):
@@ -47,12 +50,13 @@ def test_evaluation_split_uses_only_registered_sources(registry, monkeypatch):
     with httpx.Client(transport=httpx.MockTransport(respond)) as client:
         with pytest.raises(DetectionError, match="课程开发样本"):
             detect(manifest.parent / "evaluation", "llm", client=client)
-        report = evaluate(("llm",), split="evaluation", client=client)
+        report = evaluate(("llm",), split="evaluation", client=client, freeze_path=freeze_path)
 
     assert report["split"] == "evaluation"
     assert report["summary"]["llm"]["TN"] == 1
     assert report["common_success"] is None
     assert report["runs"][0]["sample_id"] == "sample-evaluation"
+    assert report["freeze"] == freeze
     assert contexts == [{"files": {"app.py": 'value = "evaluation"\n'}}]
 
 
@@ -103,3 +107,40 @@ def test_cli_rejects_empty_explicit_evaluation_split(registry, monkeypatch, caps
     output = capsys.readouterr()
     assert output.out == ""
     assert "未找到已登记的 evaluation 样本" in output.err
+
+
+@pytest.mark.parametrize(("drift", "field"), [
+    ("model", "model.name"),
+    ("rules", "provenance.rule_sha256"),
+    ("annotation", "provenance.dataset_sha256"),
+])
+def test_frozen_evaluation_stops_before_detection_on_drift(registry, monkeypatch, drift, field):
+    manifest, entries = registry
+    rules = manifest.parent / "rules"
+    rules.mkdir()
+    rule = rules / "rule.yml"
+    rule.write_text("rules: []\n")
+    monkeypatch.setattr("llm_web.evaluation.RULE_PATH", rules)
+    monkeypatch.setenv("LLM_WEB_API_BASE", "https://model.example.test/v1")
+    monkeypatch.setenv("LLM_WEB_MODEL", "test-v1")
+    monkeypatch.delenv("LLM_WEB_API_KEY", raising=False)
+    lock = manifest.parent / "freeze.json"
+
+    def unexpected_detection(*args, **kwargs):
+        pytest.fail("Freeze operations must not run detection on configuration drift.")
+
+    monkeypatch.setattr("llm_web.evaluation.detect", unexpected_detection)
+    freeze_evaluation(lock)
+    assert evaluate(split="evaluation", freeze_path=lock, check_only=True)["status"] == "verified"
+    with pytest.raises(ScanError, match="冻结记录已存在"):
+        freeze_evaluation(lock)
+
+    if drift == "model":
+        monkeypatch.setenv("LLM_WEB_MODEL", "test-v2")
+    elif drift == "rules":
+        rule.write_text("rules: [changed]\n")
+    else:
+        entries[-1].update(has_defect=True, location={"path": "app.py", "start_line": 1, "end_line": 1})
+        manifest.write_text(json.dumps(entries), encoding="utf-8")
+    with pytest.raises(ScanError, match=field):
+        evaluate(("sast",), split="evaluation", freeze_path=lock)

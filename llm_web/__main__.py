@@ -6,7 +6,7 @@ from pathlib import Path
 import httpx
 
 from .detection import MODES, detect
-from .evaluation import evaluate
+from .evaluation import DEFAULT_FREEZE, evaluate, freeze_evaluation
 from .repair import repair
 from .samples import SPLITS
 from .scanner import ScanError
@@ -21,6 +21,10 @@ def main() -> int:
     batch = commands.add_parser("evaluate", help="evaluate a registered sample split")
     batch.add_argument("--mode", choices=("all", *MODES), default="all")
     batch.add_argument("--split", choices=SPLITS, default="development")
+    batch.add_argument("--freeze-file", type=Path, default=DEFAULT_FREEZE)
+    batch.add_argument("--check-only", action="store_true", help="verify an evaluation freeze without running detection")
+    freeze = commands.add_parser("freeze-evaluation", help="record the checked evaluation split and configuration")
+    freeze.add_argument("--output", type=Path, default=DEFAULT_FREEZE)
     fix = commands.add_parser("repair", help="generate and verify a candidate patch for one finding")
     fix.add_argument("project", type=Path)
     fix.add_argument("--report", type=Path, required=True)
@@ -33,8 +37,14 @@ def main() -> int:
             report = detect(args.project, args.mode).report
             exit_code = 0
         elif args.command == "evaluate":
-            report = evaluate(MODES if args.mode == "all" else (args.mode,), split=args.split)
-            exit_code = int(any(mode["failed"] for mode in report["summary"].values()))
+            report = evaluate(
+                MODES if args.mode == "all" else (args.mode,), split=args.split,
+                freeze_path=args.freeze_file, check_only=args.check_only,
+            )
+            exit_code = int(not args.check_only and any(mode["failed"] for mode in report["summary"].values()))
+        elif args.command == "freeze-evaluation":
+            report = freeze_evaluation(args.output)
+            exit_code = 0
         else:
             if args.output_dir.resolve().is_relative_to(args.project.resolve()):
                 raise ScanError("修复输出目录须位于样本目录之外。")

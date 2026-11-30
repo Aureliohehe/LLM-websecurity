@@ -28,5 +28,95 @@
     "cwe_id": "CWE-79",
     "has_defect": false,
     "location": null
+  },
+  {
+    "sample_id": "eval-gallery-label-positive",
+    "project_id": "eval-gallery-label",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-gallery-label-positive",
+    "file_sha256": {
+      "app.py": "1eb124482a92ddc6a7bfc2bf432d15fefded080dc43e14c94c138ebc414f9948"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-79",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 8,
+      "end_line": 8
+    }
+  },
+  {
+    "sample_id": "eval-gallery-label-negative",
+    "project_id": "eval-gallery-label",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-gallery-label-negative",
+    "file_sha256": {
+      "app.py": "62d975fbc2dd9200e4e90059277d3b16fe2e2028e0d7319b08a2219797d4d36d"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-79",
+    "has_defect": false,
+    "location": null
+  },
+  {
+    "sample_id": "eval-program-badge-positive",
+    "project_id": "eval-program-badge",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-program-badge-positive",
+    "file_sha256": {
+      "app.py": "47368c84397cdb0040f9bd1ccacf813444f2ebc7810fbd4ddfe5d49742270882"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-79",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 9,
+      "end_line": 9
+    }
+  },
+  {
+    "sample_id": "eval-program-badge-negative",
+    "project_id": "eval-program-badge",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-program-badge-negative",
+    "file_sha256": {
+      "app.py": "26d192b7ea1536be070164ba9e8d1d8750ee7a32ab20ceaf2adc36aed2567e46"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-79",
+    "has_defect": false,
+    "location": null
+  },
+  {
+    "sample_id": "eval-community-announcement-positive",
+    "project_id": "eval-community-announcement",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-community-announcement-positive",
+    "file_sha256": {
+      "app.py": "67e608699ae32a92bf34e34515bf5532449f86bbe1bf8c90e6f15257cd5d4c4e"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-79",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 9,
+      "end_line": 9
+    }
+  },
+  {
+    "sample_id": "eval-community-announcement-negative",
+    "project_id": "eval-community-announcement",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-community-announcement-negative",
+    "file_sha256": {
+      "app.py": "40ed4f68985e2cbba8a0ccc6c65161f4b4abf0e2e36fc561aa9eb5b6e82070ce"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-79",
+    "has_defect": false,
+    "location": null
   }
 ]

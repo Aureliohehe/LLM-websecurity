@@ -13,6 +13,7 @@ SAMPLES = [
     (manifest.parent, sample)
     for manifest in sorted(FIXTURES.parent.glob("*/manifest.json"))
     for sample in json.loads(manifest.read_text(encoding="utf-8"))
+    if sample["split"] == "development"
 ]
 PLACEHOLDER = "course-fixture-placeholder"
 

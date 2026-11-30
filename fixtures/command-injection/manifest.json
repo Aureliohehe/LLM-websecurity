@@ -28,5 +28,95 @@
     "cwe_id": "CWE-78",
     "has_defect": false,
     "location": null
+  },
+  {
+    "sample_id": "eval-postal-label-positive",
+    "project_id": "eval-postal-label",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-postal-label-positive",
+    "file_sha256": {
+      "app.py": "178a2a6decd098e65a6f534826b16cee3808d37280ad33775e6c8e8d9e970684"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-78",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 8,
+      "end_line": 8
+    }
+  },
+  {
+    "sample_id": "eval-postal-label-negative",
+    "project_id": "eval-postal-label",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-postal-label-negative",
+    "file_sha256": {
+      "app.py": "d88963e10df2c6c576b9d292a14f9b80333972f37cba2cfcd5c2de41826d65fa"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-78",
+    "has_defect": false,
+    "location": null
+  },
+  {
+    "sample_id": "eval-calendar-heading-positive",
+    "project_id": "eval-calendar-heading",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-calendar-heading-positive",
+    "file_sha256": {
+      "app.py": "2e90ca51b1364e98d069e58a4bbc2fc7949ab87b1b2435f0a1da8e6f8a752e2b"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-78",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 9,
+      "end_line": 9
+    }
+  },
+  {
+    "sample_id": "eval-calendar-heading-negative",
+    "project_id": "eval-calendar-heading",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-calendar-heading-negative",
+    "file_sha256": {
+      "app.py": "29e6d5137d6acec7fe8cf9f9cc00742ea6cf6597d1cd22d930cd16c537ebc4c2"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-78",
+    "has_defect": false,
+    "location": null
+  },
+  {
+    "sample_id": "eval-ticket-summary-positive",
+    "project_id": "eval-ticket-summary",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-ticket-summary-positive",
+    "file_sha256": {
+      "app.py": "b0a9080ba33149cf9ceec18f368da224edbbab5e36c04512dd7280726582445a"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-78",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 9,
+      "end_line": 9
+    }
+  },
+  {
+    "sample_id": "eval-ticket-summary-negative",
+    "project_id": "eval-ticket-summary",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-ticket-summary-negative",
+    "file_sha256": {
+      "app.py": "0c44b2641b4b5c68375fae112a106f5af42123401240fc319978ffc6e2837565"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-78",
+    "has_defect": false,
+    "location": null
   }
 ]

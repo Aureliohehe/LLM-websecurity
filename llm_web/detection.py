@@ -76,6 +76,7 @@ def detect(
     *,
     client: httpx.Client | None = None,
     source_loader: Callable[[Path, list[str]], dict[str, str]] = model.approved_sources,
+    model_config: model.ModelConfig | None = None,
 ) -> Detection:
     if mode not in MODES:
         raise ValueError(f"Unsupported detection mode: {mode}")
@@ -95,7 +96,7 @@ def detect(
         if mode in ("llm", "hybrid"):
             stage = "llm"
             sources = source_loader(root, targets)
-            config = model.ModelConfig.from_environment()
+            config = model_config or model.ModelConfig.from_environment()
             hints = findings if mode == "hybrid" else None
             if client is None:
                 with httpx.Client() as active_client:

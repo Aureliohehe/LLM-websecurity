@@ -1,0 +1,4381 @@
+{
+  "split": "evaluation",
+  "provenance": {
+    "semgrep_version": "1.79.0",
+    "rule_sha256": {
+      "command-injection.yml": "d0d536231a5e3647b91ede0ab9e2aa0f6dfee267e3fd37804badca2811f232d7",
+      "cross-site-scripting.yml": "92233d4a7687e604162466c05aaae975a4baa15587083e65b5ea097323ed49e7",
+      "hardcoded-credential.yml": "1c85455d1596ee3a690ceba22a55e1892f1a14615cb0a9087753657fe6c2c5d7",
+      "path-traversal.yml": "29747e66f98cc63ed0424b3ff41862d97ed04445cd7a2465691a5c371e9c8948",
+      "sql-injection.yml": "a11bc7bdd2688b19e23462cbf66cd53eb45b76fce576ce0dc011ee7b9e9af439",
+      "unsafe-deserialization.yml": "178f73823a4597ed8b9c3b4b8a24e023dd133232a667f494a2d2845bc20dc87e"
+    },
+    "sample_sha256": {
+      "eval-postal-label-positive": {
+        "app.py": "178a2a6decd098e65a6f534826b16cee3808d37280ad33775e6c8e8d9e970684"
+      },
+      "eval-postal-label-negative": {
+        "app.py": "d88963e10df2c6c576b9d292a14f9b80333972f37cba2cfcd5c2de41826d65fa"
+      },
+      "eval-calendar-heading-positive": {
+        "app.py": "2e90ca51b1364e98d069e58a4bbc2fc7949ab87b1b2435f0a1da8e6f8a752e2b"
+      },
+      "eval-calendar-heading-negative": {
+        "app.py": "29e6d5137d6acec7fe8cf9f9cc00742ea6cf6597d1cd22d930cd16c537ebc4c2"
+      },
+      "eval-ticket-summary-positive": {
+        "app.py": "b0a9080ba33149cf9ceec18f368da224edbbab5e36c04512dd7280726582445a"
+      },
+      "eval-ticket-summary-negative": {
+        "app.py": "0c44b2641b4b5c68375fae112a106f5af42123401240fc319978ffc6e2837565"
+      },
+      "eval-gallery-label-positive": {
+        "app.py": "1eb124482a92ddc6a7bfc2bf432d15fefded080dc43e14c94c138ebc414f9948"
+      },
+      "eval-gallery-label-negative": {
+        "app.py": "62d975fbc2dd9200e4e90059277d3b16fe2e2028e0d7319b08a2219797d4d36d"
+      },
+      "eval-program-badge-positive": {
+        "app.py": "47368c84397cdb0040f9bd1ccacf813444f2ebc7810fbd4ddfe5d49742270882"
+      },
+      "eval-program-badge-negative": {
+        "app.py": "26d192b7ea1536be070164ba9e8d1d8750ee7a32ab20ceaf2adc36aed2567e46"
+      },
+      "eval-community-announcement-positive": {
+        "app.py": "67e608699ae32a92bf34e34515bf5532449f86bbe1bf8c90e6f15257cd5d4c4e"
+      },
+      "eval-community-announcement-negative": {
+        "app.py": "40ed4f68985e2cbba8a0ccc6c65161f4b4abf0e2e36fc561aa9eb5b6e82070ce"
+      },
+      "eval-bulletin-reader-positive": {
+        "app.py": "108073c7c6a2a2a4db041e780d044d026fb21ebb1b765acd846786191b8b070f"
+      },
+      "eval-bulletin-reader-negative": {
+        "app.py": "d92f97b9e05702d52154c08c8cbc082fc24b58ef3aac1524ba6345ad3a242ed8"
+      },
+      "eval-harbor-metadata-positive": {
+        "app.py": "8d6c4d1e1ddc3199d43117f5030088140599edc28bfea8a3b2e9e2a592ac1f48"
+      },
+      "eval-harbor-metadata-negative": {
+        "app.py": "1031b2da86a1e70216dcd78094a45e36a5b16a6c08c8d2b06c1dfa3b3dc89773"
+      },
+      "eval-archive-index-positive": {
+        "app.py": "ac8ff01c9507ca0d40e9ceae471ec19ac3bf24a3b5b268866c1f1d792625fc63"
+      },
+      "eval-archive-index-negative": {
+        "app.py": "8345d426c2a051aad884d06ce1b827201a5188f3d0264f373c1004dd4f386699"
+      },
+      "eval-course-handouts-positive": {
+        "app.py": "045bc4f47088b26946b9db8f76c5ba58594ee70fff5b5d2cccd90539a85ca049"
+      },
+      "eval-course-handouts-negative": {
+        "app.py": "3b06ffe195d9ddffc074077e141bd5e4b0801e5fb54fe9251eff6e99f95d6d54"
+      },
+      "eval-event-flyers-positive": {
+        "app.py": "b11c1ea54705b1c98e7961558bdc27ebf2c56aec7487cb0c5be9a810e5fb37f7"
+      },
+      "eval-event-flyers-negative": {
+        "app.py": "4c066cc8c30a55c3e73b6317fa1b11384536dd17f6865503c9397e7b9f2bee90"
+      },
+      "eval-museum-audio-positive": {
+        "app.py": "cf5b4b5503468a2d816ae8249a3be99e27a5fe3f0d75978e7902774a2c727ac7"
+      },
+      "eval-museum-audio-negative": {
+        "app.py": "4a410a00c179991c681fe690c273a77e56fa11a356293d308784689989c2872f"
+      },
+      "eval-library-search-positive": {
+        "app.py": "a7888d03b7f8cd259c74569477e7b6bcfa12f72c7472202cc8e70ba1fe652e48"
+      },
+      "eval-library-search-negative": {
+        "app.py": "32199c4cc7c1e4f6e575607482028f5ffe756180ec74b64a9a77ba33c869d69c"
+      },
+      "eval-survey-summary-positive": {
+        "app.py": "c370df37f34a3e0a0556cf46503404894b2d468a0a2d1914a91b54dfab1917e7"
+      },
+      "eval-survey-summary-negative": {
+        "app.py": "19503c11607d51605e892241685786e92dc0866aaa308c0523ad16bc755d934c"
+      },
+      "eval-workshop-calendar-positive": {
+        "app.py": "78be3b951419a6801bdc1878b0a75f12cffc3ce676789f93e6da66effb33600a"
+      },
+      "eval-workshop-calendar-negative": {
+        "app.py": "20c12c7b27aca76b3464d0c75e80df81facac88b6a4c02806105f6bea16eea9d"
+      },
+      "eval-inventory-import-positive": {
+        "app.py": "9b4e11a855cfab302bb66492a7fdbd6c3a386ffce3c69baf24b07c73d8d5133d"
+      },
+      "eval-inventory-import-negative": {
+        "app.py": "9424b24bcea643125861248f424e48dd025d668a112b3da9f69597a9ec731f0d"
+      },
+      "eval-notebook-metadata-positive": {
+        "app.py": "98930c7c814a2bf2c6fb116a1d8adbdf20e60c65cf0d50fd0d0fa5bc0197ace6"
+      },
+      "eval-notebook-metadata-negative": {
+        "app.py": "cdfac4e378176b8c1026e94b474b9734390b2bde1f54486936330af96aa4f539"
+      },
+      "eval-preferences-upload-positive": {
+        "app.py": "e753fb30078707881a7c4f0604a535ecabfcd52e4d9c31b211212a43a2dd1fff"
+      },
+      "eval-preferences-upload-negative": {
+        "app.py": "681278445855a325fdec4861dfc0d7eb00de95012340c8ee5fc42959d455edb7"
+      }
+    },
+    "prompt_version": "python-review-v4",
+    "prompt_sha256": "d265ced05009271a31bf69ca42990fa1473b820849261795da03f9b47d2c00d9",
+    "dataset_sha256": "55aa5e1366f8614e58c234cc4c4ec8280517ddff7e6a23475c5b3f6e4e88c9f3"
+  },
+  "summary": {
+    "sast": {
+      "TP": 10,
+      "FP": 0,
+      "TN": 18,
+      "FN": 8,
+      "failed": 0,
+      "total": 36
+    },
+    "llm": {
+      "TP": 4,
+      "FP": 1,
+      "TN": 16,
+      "FN": 8,
+      "failed": 7,
+      "total": 36
+    },
+    "hybrid": {
+      "TP": 13,
+      "FP": 0,
+      "TN": 18,
+      "FN": 4,
+      "failed": 1,
+      "total": 36
+    }
+  },
+  "metrics": {
+    "sast": {
+      "planned": 36,
+      "scored": 36,
+      "coverage": 1.0,
+      "accuracy": 0.7777777777777778,
+      "precision": 1.0,
+      "recall": 0.5555555555555556,
+      "f1": 0.7142857142857143,
+      "false_positive_rate": 0.0,
+      "mean_elapsed_ms": 1165.97,
+      "token_usage": {
+        "prompt_tokens": {
+          "total": 0,
+          "runs": 36
+        },
+        "completion_tokens": {
+          "total": 0,
+          "runs": 36
+        },
+        "total_tokens": {
+          "total": 0,
+          "runs": 36
+        }
+      }
+    },
+    "llm": {
+      "planned": 36,
+      "scored": 29,
+      "coverage": 0.8055555555555556,
+      "accuracy": 0.6896551724137931,
+      "precision": 0.8,
+      "recall": 0.3333333333333333,
+      "f1": 0.47058823529411764,
+      "false_positive_rate": 0.058823529411764705,
+      "mean_elapsed_ms": 858.52,
+      "token_usage": {
+        "prompt_tokens": {
+          "total": 10543,
+          "runs": 29
+        },
+        "completion_tokens": {
+          "total": 415,
+          "runs": 29
+        },
+        "total_tokens": {
+          "total": 10958,
+          "runs": 29
+        }
+      }
+    },
+    "hybrid": {
+      "planned": 36,
+      "scored": 35,
+      "coverage": 0.9722222222222222,
+      "accuracy": 0.8857142857142857,
+      "precision": 1.0,
+      "recall": 0.7647058823529411,
+      "f1": 0.8666666666666667,
+      "false_positive_rate": 0.0,
+      "mean_elapsed_ms": 2046.66,
+      "token_usage": {
+        "prompt_tokens": {
+          "total": 13743,
+          "runs": 35
+        },
+        "completion_tokens": {
+          "total": 658,
+          "runs": 35
+        },
+        "total_tokens": {
+          "total": 14401,
+          "runs": 35
+        }
+      }
+    }
+  },
+  "by_cwe": {
+    "sast": {
+      "CWE-22": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 3,
+        "FN": 2,
+        "failed": 0,
+        "total": 6,
+        "planned": 6,
+        "scored": 6,
+        "coverage": 1.0,
+        "accuracy": 0.6666666666666666,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1002.17,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 6
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 6
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 6
+          }
+        }
+      },
+      "CWE-502": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 3,
+        "FN": 1,
+        "failed": 0,
+        "total": 6,
+        "planned": 6,
+        "scored": 6,
+        "coverage": 1.0,
+        "accuracy": 0.8333333333333334,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1126,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 6
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 6
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 6
+          }
+        }
+      },
+      "CWE-78": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 3,
+        "FN": 1,
+        "failed": 0,
+        "total": 6,
+        "planned": 6,
+        "scored": 6,
+        "coverage": 1.0,
+        "accuracy": 0.8333333333333334,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1228,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 6
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 6
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 6
+          }
+        }
+      },
+      "CWE-79": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 3,
+        "FN": 1,
+        "failed": 0,
+        "total": 6,
+        "planned": 6,
+        "scored": 6,
+        "coverage": 1.0,
+        "accuracy": 0.8333333333333334,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 987,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 6
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 6
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 6
+          }
+        }
+      },
+      "CWE-798": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 3,
+        "FN": 1,
+        "failed": 0,
+        "total": 6,
+        "planned": 6,
+        "scored": 6,
+        "coverage": 1.0,
+        "accuracy": 0.8333333333333334,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 968.83,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 6
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 6
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 6
+          }
+        }
+      },
+      "CWE-89": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 3,
+        "FN": 2,
+        "failed": 0,
+        "total": 6,
+        "planned": 6,
+        "scored": 6,
+        "coverage": 1.0,
+        "accuracy": 0.6666666666666666,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1683.83,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 6
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 6
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 6
+          }
+        }
+      }
+    },
+    "llm": {
+      "CWE-22": {
+        "TP": 0,
+        "FP": 1,
+        "TN": 1,
+        "FN": 2,
+        "failed": 2,
+        "total": 6,
+        "planned": 6,
+        "scored": 4,
+        "coverage": 0.6666666666666666,
+        "accuracy": 0.25,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.5,
+        "mean_elapsed_ms": 693,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 1484,
+            "runs": 4
+          },
+          "completion_tokens": {
+            "total": 88,
+            "runs": 4
+          },
+          "total_tokens": {
+            "total": 1572,
+            "runs": 4
+          }
+        }
+      },
+      "CWE-502": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 3,
+        "FN": 1,
+        "failed": 1,
+        "total": 6,
+        "planned": 6,
+        "scored": 5,
+        "coverage": 0.8333333333333334,
+        "accuracy": 0.8,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1144.4,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 1754,
+            "runs": 5
+          },
+          "completion_tokens": {
+            "total": 108,
+            "runs": 5
+          },
+          "total_tokens": {
+            "total": 1862,
+            "runs": 5
+          }
+        }
+      },
+      "CWE-78": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 3,
+        "FN": 0,
+        "failed": 1,
+        "total": 6,
+        "planned": 6,
+        "scored": 5,
+        "coverage": 0.8333333333333334,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 999.4,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 1781,
+            "runs": 5
+          },
+          "completion_tokens": {
+            "total": 98,
+            "runs": 5
+          },
+          "total_tokens": {
+            "total": 1879,
+            "runs": 5
+          }
+        }
+      },
+      "CWE-79": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 3,
+        "FN": 2,
+        "failed": 1,
+        "total": 6,
+        "planned": 6,
+        "scored": 5,
+        "coverage": 0.8333333333333334,
+        "accuracy": 0.6,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 704.4,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 1885,
+            "runs": 5
+          },
+          "completion_tokens": {
+            "total": 30,
+            "runs": 5
+          },
+          "total_tokens": {
+            "total": 1915,
+            "runs": 5
+          }
+        }
+      },
+      "CWE-798": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 3,
+        "FN": 3,
+        "failed": 0,
+        "total": 6,
+        "planned": 6,
+        "scored": 6,
+        "coverage": 1.0,
+        "accuracy": 0.5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 703,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 2132,
+            "runs": 6
+          },
+          "completion_tokens": {
+            "total": 36,
+            "runs": 6
+          },
+          "total_tokens": {
+            "total": 2168,
+            "runs": 6
+          }
+        }
+      },
+      "CWE-89": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 3,
+        "FN": 0,
+        "failed": 2,
+        "total": 6,
+        "planned": 6,
+        "scored": 4,
+        "coverage": 0.6666666666666666,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 916.5,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 1507,
+            "runs": 4
+          },
+          "completion_tokens": {
+            "total": 55,
+            "runs": 4
+          },
+          "total_tokens": {
+            "total": 1562,
+            "runs": 4
+          }
+        }
+      }
+    },
+    "hybrid": {
+      "CWE-22": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 3,
+        "FN": 2,
+        "failed": 0,
+        "total": 6,
+        "planned": 6,
+        "scored": 6,
+        "coverage": 1.0,
+        "accuracy": 0.6666666666666666,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1659.83,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 2346,
+            "runs": 6
+          },
+          "completion_tokens": {
+            "total": 78,
+            "runs": 6
+          },
+          "total_tokens": {
+            "total": 2424,
+            "runs": 6
+          }
+        }
+      },
+      "CWE-502": {
+        "TP": 3,
+        "FP": 0,
+        "TN": 3,
+        "FN": 0,
+        "failed": 0,
+        "total": 6,
+        "planned": 6,
+        "scored": 6,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 2179.33,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 2299,
+            "runs": 6
+          },
+          "completion_tokens": {
+            "total": 148,
+            "runs": 6
+          },
+          "total_tokens": {
+            "total": 2447,
+            "runs": 6
+          }
+        }
+      },
+      "CWE-78": {
+        "TP": 3,
+        "FP": 0,
+        "TN": 3,
+        "FN": 0,
+        "failed": 0,
+        "total": 6,
+        "planned": 6,
+        "scored": 6,
+        "coverage": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 2197.83,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 2331,
+            "runs": 6
+          },
+          "completion_tokens": {
+            "total": 158,
+            "runs": 6
+          },
+          "total_tokens": {
+            "total": 2489,
+            "runs": 6
+          }
+        }
+      },
+      "CWE-79": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 3,
+        "FN": 1,
+        "failed": 0,
+        "total": 6,
+        "planned": 6,
+        "scored": 6,
+        "coverage": 1.0,
+        "accuracy": 0.8333333333333334,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 2144,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 2463,
+            "runs": 6
+          },
+          "completion_tokens": {
+            "total": 126,
+            "runs": 6
+          },
+          "total_tokens": {
+            "total": 2589,
+            "runs": 6
+          }
+        }
+      },
+      "CWE-798": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 3,
+        "FN": 1,
+        "failed": 0,
+        "total": 6,
+        "planned": 6,
+        "scored": 6,
+        "coverage": 1.0,
+        "accuracy": 0.8333333333333334,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 2115.5,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 2316,
+            "runs": 6
+          },
+          "completion_tokens": {
+            "total": 36,
+            "runs": 6
+          },
+          "total_tokens": {
+            "total": 2352,
+            "runs": 6
+          }
+        }
+      },
+      "CWE-89": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 3,
+        "FN": 0,
+        "failed": 1,
+        "total": 6,
+        "planned": 6,
+        "scored": 5,
+        "coverage": 0.8333333333333334,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1970.8,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 1988,
+            "runs": 5
+          },
+          "completion_tokens": {
+            "total": 112,
+            "runs": 5
+          },
+          "total_tokens": {
+            "total": 2100,
+            "runs": 5
+          }
+        }
+      }
+    }
+  },
+  "common_success": {
+    "sample_ids": [
+      "eval-archive-index-negative",
+      "eval-archive-index-positive",
+      "eval-bulletin-reader-negative",
+      "eval-bulletin-reader-positive",
+      "eval-calendar-heading-negative",
+      "eval-calendar-heading-positive",
+      "eval-community-announcement-negative",
+      "eval-community-announcement-positive",
+      "eval-course-handouts-negative",
+      "eval-course-handouts-positive",
+      "eval-gallery-label-negative",
+      "eval-gallery-label-positive",
+      "eval-harbor-metadata-negative",
+      "eval-harbor-metadata-positive",
+      "eval-inventory-import-negative",
+      "eval-inventory-import-positive",
+      "eval-library-search-negative",
+      "eval-museum-audio-negative",
+      "eval-museum-audio-positive",
+      "eval-notebook-metadata-negative",
+      "eval-postal-label-negative",
+      "eval-postal-label-positive",
+      "eval-preferences-upload-negative",
+      "eval-preferences-upload-positive",
+      "eval-program-badge-negative",
+      "eval-survey-summary-negative",
+      "eval-ticket-summary-negative",
+      "eval-workshop-calendar-negative",
+      "eval-workshop-calendar-positive"
+    ],
+    "planned_samples": 36,
+    "scored_samples": 29,
+    "coverage": 0.8055555555555556,
+    "by_mode": {
+      "sast": {
+        "TP": 7,
+        "FP": 0,
+        "TN": 17,
+        "FN": 5,
+        "failed": 0,
+        "total": 29,
+        "planned": 29,
+        "scored": 29,
+        "coverage": 1.0,
+        "accuracy": 0.8275862068965517,
+        "precision": 1.0,
+        "recall": 0.5833333333333334,
+        "f1": 0.7368421052631579,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 1151.55,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 0,
+            "runs": 29
+          },
+          "completion_tokens": {
+            "total": 0,
+            "runs": 29
+          },
+          "total_tokens": {
+            "total": 0,
+            "runs": 29
+          }
+        }
+      },
+      "llm": {
+        "TP": 4,
+        "FP": 1,
+        "TN": 16,
+        "FN": 8,
+        "failed": 0,
+        "total": 29,
+        "planned": 29,
+        "scored": 29,
+        "coverage": 1.0,
+        "accuracy": 0.6896551724137931,
+        "precision": 0.8,
+        "recall": 0.3333333333333333,
+        "f1": 0.47058823529411764,
+        "false_positive_rate": 0.058823529411764705,
+        "mean_elapsed_ms": 858.52,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 10543,
+            "runs": 29
+          },
+          "completion_tokens": {
+            "total": 415,
+            "runs": 29
+          },
+          "total_tokens": {
+            "total": 10958,
+            "runs": 29
+          }
+        }
+      },
+      "hybrid": {
+        "TP": 9,
+        "FP": 0,
+        "TN": 17,
+        "FN": 3,
+        "failed": 0,
+        "total": 29,
+        "planned": 29,
+        "scored": 29,
+        "coverage": 1.0,
+        "accuracy": 0.896551724137931,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571,
+        "false_positive_rate": 0.0,
+        "mean_elapsed_ms": 2071.03,
+        "token_usage": {
+          "prompt_tokens": {
+            "total": 11264,
+            "runs": 29
+          },
+          "completion_tokens": {
+            "total": 468,
+            "runs": 29
+          },
+          "total_tokens": {
+            "total": 11732,
+            "runs": 29
+          }
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "mode": "sast",
+      "sample_id": "eval-postal-label-positive",
+      "project_id": "eval-postal-label",
+      "cwe_id": "CWE-78",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 8,
+        "end_line": 8
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1437,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-78",
+            "path": "app.py",
+            "start_line": 8,
+            "end_line": 8,
+            "source": "semgrep",
+            "rule_id": "flask-request-in-shell-command",
+            "message": "查询参数流入启用 shell 的子进程调用，检查命令与数据是否分离。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-postal-label-negative",
+      "project_id": "eval-postal-label",
+      "cwe_id": "CWE-78",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1016,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-calendar-heading-positive",
+      "project_id": "eval-calendar-heading",
+      "cwe_id": "CWE-78",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 982,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-78",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "semgrep",
+            "rule_id": "flask-request-in-shell-command",
+            "message": "查询参数流入启用 shell 的子进程调用，检查命令与数据是否分离。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-calendar-heading-negative",
+      "project_id": "eval-calendar-heading",
+      "cwe_id": "CWE-78",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1197,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-ticket-summary-positive",
+      "project_id": "eval-ticket-summary",
+      "cwe_id": "CWE-78",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 1357,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-ticket-summary-negative",
+      "project_id": "eval-ticket-summary",
+      "cwe_id": "CWE-78",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1379,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-gallery-label-positive",
+      "project_id": "eval-gallery-label",
+      "cwe_id": "CWE-79",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 8,
+        "end_line": 8
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1090,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-79",
+            "path": "app.py",
+            "start_line": 8,
+            "end_line": 8,
+            "source": "semgrep",
+            "rule_id": "flask-request-marked-as-html",
+            "message": "查询参数未经转义便被标记为可信 HTML，检查输出编码。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-gallery-label-negative",
+      "project_id": "eval-gallery-label",
+      "cwe_id": "CWE-79",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1005,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-program-badge-positive",
+      "project_id": "eval-program-badge",
+      "cwe_id": "CWE-79",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 850,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-79",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "semgrep",
+            "rule_id": "flask-request-marked-as-html",
+            "message": "查询参数未经转义便被标记为可信 HTML，检查输出编码。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-program-badge-negative",
+      "project_id": "eval-program-badge",
+      "cwe_id": "CWE-79",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 866,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-community-announcement-positive",
+      "project_id": "eval-community-announcement",
+      "cwe_id": "CWE-79",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 1314,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-community-announcement-negative",
+      "project_id": "eval-community-announcement",
+      "cwe_id": "CWE-79",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 797,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-bulletin-reader-positive",
+      "project_id": "eval-bulletin-reader",
+      "cwe_id": "CWE-798",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 7,
+        "end_line": 7
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1106,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-798",
+            "path": "app.py",
+            "start_line": 7,
+            "end_line": 7,
+            "source": "semgrep",
+            "rule_id": "python-hardcoded-credential",
+            "message": "凭据相关变量直接使用了非空字符串字面量。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-bulletin-reader-negative",
+      "project_id": "eval-bulletin-reader",
+      "cwe_id": "CWE-798",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 913,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-harbor-metadata-positive",
+      "project_id": "eval-harbor-metadata",
+      "cwe_id": "CWE-798",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 7,
+        "end_line": 7
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1007,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-798",
+            "path": "app.py",
+            "start_line": 7,
+            "end_line": 7,
+            "source": "semgrep",
+            "rule_id": "python-hardcoded-credential",
+            "message": "凭据相关变量直接使用了非空字符串字面量。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-harbor-metadata-negative",
+      "project_id": "eval-harbor-metadata",
+      "cwe_id": "CWE-798",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 891,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-archive-index-positive",
+      "project_id": "eval-archive-index",
+      "cwe_id": "CWE-798",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 7,
+        "end_line": 7
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 827,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-archive-index-negative",
+      "project_id": "eval-archive-index",
+      "cwe_id": "CWE-798",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1069,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-course-handouts-positive",
+      "project_id": "eval-course-handouts",
+      "cwe_id": "CWE-22",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 8,
+        "end_line": 8
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 937,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-22",
+            "path": "app.py",
+            "start_line": 8,
+            "end_line": 8,
+            "source": "semgrep",
+            "rule_id": "flask-untrusted-file-path",
+            "message": "文件响应使用查询参数直接构造的路径，检查目录范围约束。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-course-handouts-negative",
+      "project_id": "eval-course-handouts",
+      "cwe_id": "CWE-22",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 871,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-event-flyers-positive",
+      "project_id": "eval-event-flyers",
+      "cwe_id": "CWE-22",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 893,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-event-flyers-negative",
+      "project_id": "eval-event-flyers",
+      "cwe_id": "CWE-22",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 913,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-museum-audio-positive",
+      "project_id": "eval-museum-audio",
+      "cwe_id": "CWE-22",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 1035,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-museum-audio-negative",
+      "project_id": "eval-museum-audio",
+      "cwe_id": "CWE-22",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1364,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-library-search-positive",
+      "project_id": "eval-library-search",
+      "cwe_id": "CWE-89",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1574,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-89",
+            "path": "app.py",
+            "start_line": 10,
+            "end_line": 10,
+            "source": "semgrep",
+            "rule_id": "python-sql-string-interpolation",
+            "message": "SQL 执行接口接收通过插值构成的语句，检查参数绑定。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-library-search-negative",
+      "project_id": "eval-library-search",
+      "cwe_id": "CWE-89",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1756,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-survey-summary-positive",
+      "project_id": "eval-survey-summary",
+      "cwe_id": "CWE-89",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 11,
+        "end_line": 11
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 1703,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-survey-summary-negative",
+      "project_id": "eval-survey-summary",
+      "cwe_id": "CWE-89",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 2058,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-workshop-calendar-positive",
+      "project_id": "eval-workshop-calendar",
+      "cwe_id": "CWE-89",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 1708,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-workshop-calendar-negative",
+      "project_id": "eval-workshop-calendar",
+      "cwe_id": "CWE-89",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1304,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-inventory-import-positive",
+      "project_id": "eval-inventory-import",
+      "cwe_id": "CWE-502",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1260,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-502",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "semgrep",
+            "rule_id": "flask-request-pickle-deserialization",
+            "message": "请求体进入 pickle 反序列化，检查数据来源和解析格式。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-inventory-import-negative",
+      "project_id": "eval-inventory-import",
+      "cwe_id": "CWE-502",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1223,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-notebook-metadata-positive",
+      "project_id": "eval-notebook-metadata",
+      "cwe_id": "CWE-502",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1290,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-502",
+            "path": "app.py",
+            "start_line": 10,
+            "end_line": 10,
+            "source": "semgrep",
+            "rule_id": "flask-request-pickle-deserialization",
+            "message": "请求体进入 pickle 反序列化，检查数据来源和解析格式。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-notebook-metadata-negative",
+      "project_id": "eval-notebook-metadata",
+      "cwe_id": "CWE-502",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 943,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-preferences-upload-positive",
+      "project_id": "eval-preferences-upload",
+      "cwe_id": "CWE-502",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 1034,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "sast",
+      "sample_id": "eval-preferences-upload-negative",
+      "project_id": "eval-preferences-upload",
+      "cwe_id": "CWE-502",
+      "expected_location": null,
+      "prompt_version": null,
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1006,
+      "model": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-postal-label-positive",
+      "project_id": "eval-postal-label",
+      "cwe_id": "CWE-78",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 8,
+        "end_line": 8
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1793,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 348,
+        "completion_tokens": 40,
+        "total_tokens": 388
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-78",
+            "path": "app.py",
+            "start_line": 8,
+            "end_line": 8,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现外部输入可能进入 shell 命令。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 8,
+                "end_line": 8,
+                "reason_code": "untrusted_shell_command",
+                "message": "模型指出外部输入流入启用 shell 的子进程调用。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-postal-label-negative",
+      "project_id": "eval-postal-label",
+      "cwe_id": "CWE-78",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 724,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 357,
+        "completion_tokens": 6,
+        "total_tokens": 363
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-calendar-heading-positive",
+      "project_id": "eval-calendar-heading",
+      "cwe_id": "CWE-78",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 824,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 363,
+        "completion_tokens": 40,
+        "total_tokens": 403
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-78",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现外部输入可能进入 shell 命令。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 9,
+                "end_line": 9,
+                "reason_code": "untrusted_shell_command",
+                "message": "模型指出外部输入流入启用 shell 的子进程调用。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-calendar-heading-negative",
+      "project_id": "eval-calendar-heading",
+      "cwe_id": "CWE-78",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 764,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 364,
+        "completion_tokens": 6,
+        "total_tokens": 370
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-ticket-summary-positive",
+      "project_id": "eval-ticket-summary",
+      "cwe_id": "CWE-78",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "failed",
+      "stage": "llm",
+      "error": "模型返回了无效的 CWE、文件路径或行区间。",
+      "elapsed_ms": 1014,
+      "model": "deepseek-flash",
+      "tokens": null
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-ticket-summary-negative",
+      "project_id": "eval-ticket-summary",
+      "cwe_id": "CWE-78",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 892,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 349,
+        "completion_tokens": 6,
+        "total_tokens": 355
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-gallery-label-positive",
+      "project_id": "eval-gallery-label",
+      "cwe_id": "CWE-79",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 8,
+        "end_line": 8
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 630,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 369,
+        "completion_tokens": 6,
+        "total_tokens": 375
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-gallery-label-negative",
+      "project_id": "eval-gallery-label",
+      "cwe_id": "CWE-79",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 719,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 372,
+        "completion_tokens": 6,
+        "total_tokens": 378
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-program-badge-positive",
+      "project_id": "eval-program-badge",
+      "cwe_id": "CWE-79",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "failed",
+      "stage": "llm",
+      "error": "模型返回了无效的 CWE、文件路径或行区间。",
+      "elapsed_ms": 643,
+      "model": "deepseek-flash",
+      "tokens": null
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-program-badge-negative",
+      "project_id": "eval-program-badge",
+      "cwe_id": "CWE-79",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 535,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 389,
+        "completion_tokens": 6,
+        "total_tokens": 395
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-community-announcement-positive",
+      "project_id": "eval-community-announcement",
+      "cwe_id": "CWE-79",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 891,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 376,
+        "completion_tokens": 6,
+        "total_tokens": 382
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-community-announcement-negative",
+      "project_id": "eval-community-announcement",
+      "cwe_id": "CWE-79",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 747,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 379,
+        "completion_tokens": 6,
+        "total_tokens": 385
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-bulletin-reader-positive",
+      "project_id": "eval-bulletin-reader",
+      "cwe_id": "CWE-798",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 7,
+        "end_line": 7
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 382,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 353,
+        "completion_tokens": 6,
+        "total_tokens": 359
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-bulletin-reader-negative",
+      "project_id": "eval-bulletin-reader",
+      "cwe_id": "CWE-798",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1461,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 359,
+        "completion_tokens": 6,
+        "total_tokens": 365
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-harbor-metadata-positive",
+      "project_id": "eval-harbor-metadata",
+      "cwe_id": "CWE-798",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 7,
+        "end_line": 7
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 830,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 347,
+        "completion_tokens": 6,
+        "total_tokens": 353
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-harbor-metadata-negative",
+      "project_id": "eval-harbor-metadata",
+      "cwe_id": "CWE-798",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 615,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 354,
+        "completion_tokens": 6,
+        "total_tokens": 360
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-archive-index-positive",
+      "project_id": "eval-archive-index",
+      "cwe_id": "CWE-798",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 7,
+        "end_line": 7
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 412,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 362,
+        "completion_tokens": 6,
+        "total_tokens": 368
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-archive-index-negative",
+      "project_id": "eval-archive-index",
+      "cwe_id": "CWE-798",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 518,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 357,
+        "completion_tokens": 6,
+        "total_tokens": 363
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-course-handouts-positive",
+      "project_id": "eval-course-handouts",
+      "cwe_id": "CWE-22",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 8,
+        "end_line": 8
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 874,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 360,
+        "completion_tokens": 6,
+        "total_tokens": 366
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-course-handouts-negative",
+      "project_id": "eval-course-handouts",
+      "cwe_id": "CWE-22",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FP",
+      "elapsed_ms": 716,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 365,
+        "completion_tokens": 38,
+        "total_tokens": 403
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-22",
+            "path": "app.py",
+            "start_line": 7,
+            "end_line": 7,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现文件路径构造可能缺少目录范围约束。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 7,
+                "end_line": 7,
+                "reason_code": "untrusted_path",
+                "message": "模型指出外部输入参与了文件路径的构造。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-event-flyers-positive",
+      "project_id": "eval-event-flyers",
+      "cwe_id": "CWE-22",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "failed",
+      "stage": "llm",
+      "error": "模型返回了无效的 CWE、文件路径或行区间。",
+      "elapsed_ms": 594,
+      "model": "deepseek-flash",
+      "tokens": null
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-event-flyers-negative",
+      "project_id": "eval-event-flyers",
+      "cwe_id": "CWE-22",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "failed",
+      "stage": "llm",
+      "error": "模型返回了无效的 CWE、文件路径或行区间。",
+      "elapsed_ms": 622,
+      "model": "deepseek-flash",
+      "tokens": null
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-museum-audio-positive",
+      "project_id": "eval-museum-audio",
+      "cwe_id": "CWE-22",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 503,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 363,
+        "completion_tokens": 38,
+        "total_tokens": 401
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-22",
+            "path": "app.py",
+            "start_line": 7,
+            "end_line": 8,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现文件路径构造可能缺少目录范围约束。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 7,
+                "end_line": 8,
+                "reason_code": "untrusted_path",
+                "message": "模型指出外部输入参与了文件路径的构造。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-museum-audio-negative",
+      "project_id": "eval-museum-audio",
+      "cwe_id": "CWE-22",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 679,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 396,
+        "completion_tokens": 6,
+        "total_tokens": 402
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-library-search-positive",
+      "project_id": "eval-library-search",
+      "cwe_id": "CWE-89",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": "python-review-v4",
+      "status": "failed",
+      "stage": "llm",
+      "error": "模型返回了无效的 CWE、文件路径或行区间。",
+      "elapsed_ms": 618,
+      "model": "deepseek-flash",
+      "tokens": null
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-library-search-negative",
+      "project_id": "eval-library-search",
+      "cwe_id": "CWE-89",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 932,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 375,
+        "completion_tokens": 6,
+        "total_tokens": 381
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-survey-summary-positive",
+      "project_id": "eval-survey-summary",
+      "cwe_id": "CWE-89",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 11,
+        "end_line": 11
+      },
+      "prompt_version": "python-review-v4",
+      "status": "failed",
+      "stage": "llm",
+      "error": "模型返回了无效的 CWE、文件路径或行区间。",
+      "elapsed_ms": 529,
+      "model": "deepseek-flash",
+      "tokens": null
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-survey-summary-negative",
+      "project_id": "eval-survey-summary",
+      "cwe_id": "CWE-89",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 541,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 380,
+        "completion_tokens": 6,
+        "total_tokens": 386
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-workshop-calendar-positive",
+      "project_id": "eval-workshop-calendar",
+      "cwe_id": "CWE-89",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1634,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 375,
+        "completion_tokens": 37,
+        "total_tokens": 412
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-89",
+            "path": "app.py",
+            "start_line": 10,
+            "end_line": 10,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现 SQL 执行可能缺少参数绑定。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 10,
+                "end_line": 10,
+                "reason_code": "sql_interpolation",
+                "message": "模型指出外部数据经字符串插值进入 SQL 语句。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-workshop-calendar-negative",
+      "project_id": "eval-workshop-calendar",
+      "cwe_id": "CWE-89",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 559,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 377,
+        "completion_tokens": 6,
+        "total_tokens": 383
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-inventory-import-positive",
+      "project_id": "eval-inventory-import",
+      "cwe_id": "CWE-502",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 1364,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 344,
+        "completion_tokens": 40,
+        "total_tokens": 384
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-502",
+            "path": "app.py",
+            "start_line": 8,
+            "end_line": 8,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现不可信数据可能进入不安全的反序列化接口。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 8,
+                "end_line": 8,
+                "reason_code": "untrusted_pickle_input",
+                "message": "模型指出不可信的请求数据进入 pickle 反序列化。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-inventory-import-negative",
+      "project_id": "eval-inventory-import",
+      "cwe_id": "CWE-502",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 802,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 344,
+        "completion_tokens": 6,
+        "total_tokens": 350
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-notebook-metadata-positive",
+      "project_id": "eval-notebook-metadata",
+      "cwe_id": "CWE-502",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": "python-review-v4",
+      "status": "failed",
+      "stage": "llm",
+      "error": "模型返回了无效的 CWE、文件路径或行区间。",
+      "elapsed_ms": 1322,
+      "model": "deepseek-flash",
+      "tokens": null
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-notebook-metadata-negative",
+      "project_id": "eval-notebook-metadata",
+      "cwe_id": "CWE-502",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 726,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 352,
+        "completion_tokens": 6,
+        "total_tokens": 358
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-preferences-upload-positive",
+      "project_id": "eval-preferences-upload",
+      "cwe_id": "CWE-502",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1337,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 357,
+        "completion_tokens": 50,
+        "total_tokens": 407
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-502",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 10,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现不可信数据可能进入不安全的反序列化接口。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 9,
+                "end_line": 10,
+                "reason_code": "untrusted_pickle_input",
+                "message": "模型指出不可信的请求数据进入 pickle 反序列化。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "llm",
+      "sample_id": "eval-preferences-upload-negative",
+      "project_id": "eval-preferences-upload",
+      "cwe_id": "CWE-502",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1493,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 357,
+        "completion_tokens": 6,
+        "total_tokens": 363
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-postal-label-positive",
+      "project_id": "eval-postal-label",
+      "cwe_id": "CWE-78",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 8,
+        "end_line": 8
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 2186,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 431,
+        "completion_tokens": 50,
+        "total_tokens": 481
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-78",
+            "path": "app.py",
+            "start_line": 8,
+            "end_line": 8,
+            "source": "semgrep",
+            "rule_id": "flask-request-in-shell-command",
+            "message": "查询参数流入启用 shell 的子进程调用，检查命令与数据是否分离。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "flask-request-in-shell-command",
+                "message": "查询参数流入启用 shell 的子进程调用，检查命令与数据是否分离。",
+                "start_line": 8,
+                "end_line": 8
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 8,
+                "end_line": 8,
+                "reason_code": "untrusted_shell_command",
+                "message": "模型指出外部输入流入启用 shell 的子进程调用。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-postal-label-negative",
+      "project_id": "eval-postal-label",
+      "cwe_id": "CWE-78",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1516,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 364,
+        "completion_tokens": 6,
+        "total_tokens": 370
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-calendar-heading-positive",
+      "project_id": "eval-calendar-heading",
+      "cwe_id": "CWE-78",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 2404,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 446,
+        "completion_tokens": 50,
+        "total_tokens": 496
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-78",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "semgrep",
+            "rule_id": "flask-request-in-shell-command",
+            "message": "查询参数流入启用 shell 的子进程调用，检查命令与数据是否分离。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "flask-request-in-shell-command",
+                "message": "查询参数流入启用 shell 的子进程调用，检查命令与数据是否分离。",
+                "start_line": 9,
+                "end_line": 9
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 9,
+                "end_line": 9,
+                "reason_code": "untrusted_shell_command",
+                "message": "模型指出外部输入流入启用 shell 的子进程调用。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-calendar-heading-negative",
+      "project_id": "eval-calendar-heading",
+      "cwe_id": "CWE-78",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 2491,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 371,
+        "completion_tokens": 6,
+        "total_tokens": 377
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-ticket-summary-positive",
+      "project_id": "eval-ticket-summary",
+      "cwe_id": "CWE-78",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 2084,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 363,
+        "completion_tokens": 40,
+        "total_tokens": 403
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-78",
+            "path": "app.py",
+            "start_line": 8,
+            "end_line": 9,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现外部输入可能进入 shell 命令。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 8,
+                "end_line": 9,
+                "reason_code": "untrusted_shell_command",
+                "message": "模型指出外部输入流入启用 shell 的子进程调用。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-ticket-summary-negative",
+      "project_id": "eval-ticket-summary",
+      "cwe_id": "CWE-78",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 2506,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 356,
+        "completion_tokens": 6,
+        "total_tokens": 362
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-gallery-label-positive",
+      "project_id": "eval-gallery-label",
+      "cwe_id": "CWE-79",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 8,
+        "end_line": 8
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 2032,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 451,
+        "completion_tokens": 51,
+        "total_tokens": 502
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-79",
+            "path": "app.py",
+            "start_line": 8,
+            "end_line": 8,
+            "source": "semgrep",
+            "rule_id": "flask-request-marked-as-html",
+            "message": "查询参数未经转义便被标记为可信 HTML，检查输出编码。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "flask-request-marked-as-html",
+                "message": "查询参数未经转义便被标记为可信 HTML，检查输出编码。",
+                "start_line": 8,
+                "end_line": 8
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 8,
+                "end_line": 9,
+                "reason_code": "unescaped_trusted_html",
+                "message": "模型指出外部输入未经转义就被标记为可信 HTML。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-gallery-label-negative",
+      "project_id": "eval-gallery-label",
+      "cwe_id": "CWE-79",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1885,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 379,
+        "completion_tokens": 6,
+        "total_tokens": 385
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-program-badge-positive",
+      "project_id": "eval-program-badge",
+      "cwe_id": "CWE-79",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1974,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 468,
+        "completion_tokens": 51,
+        "total_tokens": 519
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-79",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "semgrep",
+            "rule_id": "flask-request-marked-as-html",
+            "message": "查询参数未经转义便被标记为可信 HTML，检查输出编码。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "flask-request-marked-as-html",
+                "message": "查询参数未经转义便被标记为可信 HTML，检查输出编码。",
+                "start_line": 9,
+                "end_line": 9
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 9,
+                "end_line": 9,
+                "reason_code": "unescaped_trusted_html",
+                "message": "模型指出外部输入未经转义就被标记为可信 HTML。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-program-badge-negative",
+      "project_id": "eval-program-badge",
+      "cwe_id": "CWE-79",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 2102,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 396,
+        "completion_tokens": 6,
+        "total_tokens": 402
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-community-announcement-positive",
+      "project_id": "eval-community-announcement",
+      "cwe_id": "CWE-79",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 2219,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 383,
+        "completion_tokens": 6,
+        "total_tokens": 389
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-community-announcement-negative",
+      "project_id": "eval-community-announcement",
+      "cwe_id": "CWE-79",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 2652,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 386,
+        "completion_tokens": 6,
+        "total_tokens": 392
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-bulletin-reader-positive",
+      "project_id": "eval-bulletin-reader",
+      "cwe_id": "CWE-798",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 7,
+        "end_line": 7
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 2446,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 431,
+        "completion_tokens": 6,
+        "total_tokens": 437
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-798",
+            "path": "app.py",
+            "start_line": 7,
+            "end_line": 7,
+            "source": "semgrep",
+            "rule_id": "python-hardcoded-credential",
+            "message": "凭据相关变量直接使用了非空字符串字面量。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-bulletin-reader-negative",
+      "project_id": "eval-bulletin-reader",
+      "cwe_id": "CWE-798",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 2297,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 366,
+        "completion_tokens": 6,
+        "total_tokens": 372
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-harbor-metadata-positive",
+      "project_id": "eval-harbor-metadata",
+      "cwe_id": "CWE-798",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 7,
+        "end_line": 7
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 2266,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 425,
+        "completion_tokens": 6,
+        "total_tokens": 431
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-798",
+            "path": "app.py",
+            "start_line": 7,
+            "end_line": 7,
+            "source": "semgrep",
+            "rule_id": "python-hardcoded-credential",
+            "message": "凭据相关变量直接使用了非空字符串字面量。"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-harbor-metadata-negative",
+      "project_id": "eval-harbor-metadata",
+      "cwe_id": "CWE-798",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 2593,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 361,
+        "completion_tokens": 6,
+        "total_tokens": 367
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-archive-index-positive",
+      "project_id": "eval-archive-index",
+      "cwe_id": "CWE-798",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 7,
+        "end_line": 7
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 1648,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 369,
+        "completion_tokens": 6,
+        "total_tokens": 375
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-archive-index-negative",
+      "project_id": "eval-archive-index",
+      "cwe_id": "CWE-798",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1443,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 364,
+        "completion_tokens": 6,
+        "total_tokens": 370
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-course-handouts-positive",
+      "project_id": "eval-course-handouts",
+      "cwe_id": "CWE-22",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 8,
+        "end_line": 8
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 2050,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 440,
+        "completion_tokens": 48,
+        "total_tokens": 488
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-22",
+            "path": "app.py",
+            "start_line": 8,
+            "end_line": 8,
+            "source": "semgrep",
+            "rule_id": "flask-untrusted-file-path",
+            "message": "文件响应使用查询参数直接构造的路径，检查目录范围约束。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "flask-untrusted-file-path",
+                "message": "文件响应使用查询参数直接构造的路径，检查目录范围约束。",
+                "start_line": 8,
+                "end_line": 8
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 8,
+                "end_line": 8,
+                "reason_code": "untrusted_path",
+                "message": "模型指出外部输入参与了文件路径的构造。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-course-handouts-negative",
+      "project_id": "eval-course-handouts",
+      "cwe_id": "CWE-22",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1533,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 372,
+        "completion_tokens": 6,
+        "total_tokens": 378
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-event-flyers-positive",
+      "project_id": "eval-event-flyers",
+      "cwe_id": "CWE-22",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 1862,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 382,
+        "completion_tokens": 6,
+        "total_tokens": 388
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-event-flyers-negative",
+      "project_id": "eval-event-flyers",
+      "cwe_id": "CWE-22",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1577,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 379,
+        "completion_tokens": 6,
+        "total_tokens": 385
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-museum-audio-positive",
+      "project_id": "eval-museum-audio",
+      "cwe_id": "CWE-22",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "FN",
+      "elapsed_ms": 1518,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 370,
+        "completion_tokens": 6,
+        "total_tokens": 376
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-museum-audio-negative",
+      "project_id": "eval-museum-audio",
+      "cwe_id": "CWE-22",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1419,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 403,
+        "completion_tokens": 6,
+        "total_tokens": 409
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-library-search-positive",
+      "project_id": "eval-library-search",
+      "cwe_id": "CWE-89",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 2095,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 453,
+        "completion_tokens": 47,
+        "total_tokens": 500
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-89",
+            "path": "app.py",
+            "start_line": 10,
+            "end_line": 10,
+            "source": "semgrep",
+            "rule_id": "python-sql-string-interpolation",
+            "message": "SQL 执行接口接收通过插值构成的语句，检查参数绑定。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "python-sql-string-interpolation",
+                "message": "SQL 执行接口接收通过插值构成的语句，检查参数绑定。",
+                "start_line": 10,
+                "end_line": 10
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 10,
+                "end_line": 10,
+                "reason_code": "sql_interpolation",
+                "message": "模型指出外部数据经字符串插值进入 SQL 语句。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-library-search-negative",
+      "project_id": "eval-library-search",
+      "cwe_id": "CWE-89",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1855,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 382,
+        "completion_tokens": 6,
+        "total_tokens": 388
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-survey-summary-positive",
+      "project_id": "eval-survey-summary",
+      "cwe_id": "CWE-89",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 11,
+        "end_line": 11
+      },
+      "prompt_version": "python-review-v4",
+      "status": "failed",
+      "stage": "llm",
+      "error": "模型返回了无效的 CWE、文件路径或行区间。",
+      "elapsed_ms": 1789,
+      "model": "deepseek-flash",
+      "tokens": null
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-survey-summary-negative",
+      "project_id": "eval-survey-summary",
+      "cwe_id": "CWE-89",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 2417,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 387,
+        "completion_tokens": 6,
+        "total_tokens": 393
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-workshop-calendar-positive",
+      "project_id": "eval-workshop-calendar",
+      "cwe_id": "CWE-89",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1725,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 382,
+        "completion_tokens": 47,
+        "total_tokens": 429
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-89",
+            "path": "app.py",
+            "start_line": 10,
+            "end_line": 10,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现 SQL 执行可能缺少参数绑定。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 10,
+                "end_line": 10,
+                "reason_code": "sql_interpolation",
+                "message": "模型指出外部数据经字符串插值进入 SQL 语句。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-workshop-calendar-negative",
+      "project_id": "eval-workshop-calendar",
+      "cwe_id": "CWE-89",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 1762,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 384,
+        "completion_tokens": 6,
+        "total_tokens": 390
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-inventory-import-positive",
+      "project_id": "eval-inventory-import",
+      "cwe_id": "CWE-502",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 2072,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 427,
+        "completion_tokens": 50,
+        "total_tokens": 477
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-502",
+            "path": "app.py",
+            "start_line": 9,
+            "end_line": 9,
+            "source": "semgrep",
+            "rule_id": "flask-request-pickle-deserialization",
+            "message": "请求体进入 pickle 反序列化，检查数据来源和解析格式。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "flask-request-pickle-deserialization",
+                "message": "请求体进入 pickle 反序列化，检查数据来源和解析格式。",
+                "start_line": 9,
+                "end_line": 9
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 9,
+                "end_line": 9,
+                "reason_code": "untrusted_pickle_input",
+                "message": "模型指出不可信的请求数据进入 pickle 反序列化。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-inventory-import-negative",
+      "project_id": "eval-inventory-import",
+      "cwe_id": "CWE-502",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 2013,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 351,
+        "completion_tokens": 6,
+        "total_tokens": 357
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-notebook-metadata-positive",
+      "project_id": "eval-notebook-metadata",
+      "cwe_id": "CWE-502",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 1981,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 434,
+        "completion_tokens": 40,
+        "total_tokens": 474
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-502",
+            "path": "app.py",
+            "start_line": 10,
+            "end_line": 10,
+            "source": "semgrep",
+            "rule_id": "flask-request-pickle-deserialization",
+            "message": "请求体进入 pickle 反序列化，检查数据来源和解析格式。",
+            "sources": [
+              "semgrep",
+              "llm"
+            ],
+            "evidence": [
+              {
+                "source": "semgrep",
+                "rule_id": "flask-request-pickle-deserialization",
+                "message": "请求体进入 pickle 反序列化，检查数据来源和解析格式。",
+                "start_line": 10,
+                "end_line": 10
+              },
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 10,
+                "end_line": 10,
+                "reason_code": "untrusted_pickle_input",
+                "message": "模型指出不可信的请求数据进入 pickle 反序列化。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-notebook-metadata-negative",
+      "project_id": "eval-notebook-metadata",
+      "cwe_id": "CWE-502",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 2496,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 359,
+        "completion_tokens": 6,
+        "total_tokens": 365
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-preferences-upload-positive",
+      "project_id": "eval-preferences-upload",
+      "cwe_id": "CWE-502",
+      "expected_location": {
+        "path": "app.py",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TP",
+      "elapsed_ms": 2457,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 364,
+        "completion_tokens": 40,
+        "total_tokens": 404
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": [
+          {
+            "cwe_id": "CWE-502",
+            "path": "app.py",
+            "start_line": 8,
+            "end_line": 10,
+            "source": "llm",
+            "rule_id": "llm-source-review",
+            "message": "模型发现不可信数据可能进入不安全的反序列化接口。",
+            "evidence": [
+              {
+                "source": "llm",
+                "rule_id": "llm-source-review",
+                "start_line": 8,
+                "end_line": 10,
+                "reason_code": "untrusted_pickle_input",
+                "message": "模型指出不可信的请求数据进入 pickle 反序列化。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": "hybrid",
+      "sample_id": "eval-preferences-upload-negative",
+      "project_id": "eval-preferences-upload",
+      "cwe_id": "CWE-502",
+      "expected_location": null,
+      "prompt_version": "python-review-v4",
+      "status": "ok",
+      "outcome": "TN",
+      "elapsed_ms": 2057,
+      "model": "deepseek-flash",
+      "tokens": {
+        "prompt_tokens": 364,
+        "completion_tokens": 6,
+        "total_tokens": 370
+      },
+      "report": {
+        "schema_version": 1,
+        "scanned_files": [
+          "app.py"
+        ],
+        "findings": []
+      }
+    }
+  ],
+  "freeze": {
+    "schema_version": 1,
+    "split": "evaluation",
+    "sample_count": 36,
+    "modes": [
+      "sast",
+      "llm",
+      "hybrid"
+    ],
+    "provenance": {
+      "semgrep_version": "1.79.0",
+      "rule_sha256": {
+        "command-injection.yml": "d0d536231a5e3647b91ede0ab9e2aa0f6dfee267e3fd37804badca2811f232d7",
+        "cross-site-scripting.yml": "92233d4a7687e604162466c05aaae975a4baa15587083e65b5ea097323ed49e7",
+        "hardcoded-credential.yml": "1c85455d1596ee3a690ceba22a55e1892f1a14615cb0a9087753657fe6c2c5d7",
+        "path-traversal.yml": "29747e66f98cc63ed0424b3ff41862d97ed04445cd7a2465691a5c371e9c8948",
+        "sql-injection.yml": "a11bc7bdd2688b19e23462cbf66cd53eb45b76fce576ce0dc011ee7b9e9af439",
+        "unsafe-deserialization.yml": "178f73823a4597ed8b9c3b4b8a24e023dd133232a667f494a2d2845bc20dc87e"
+      },
+      "sample_sha256": {
+        "eval-postal-label-positive": {
+          "app.py": "178a2a6decd098e65a6f534826b16cee3808d37280ad33775e6c8e8d9e970684"
+        },
+        "eval-postal-label-negative": {
+          "app.py": "d88963e10df2c6c576b9d292a14f9b80333972f37cba2cfcd5c2de41826d65fa"
+        },
+        "eval-calendar-heading-positive": {
+          "app.py": "2e90ca51b1364e98d069e58a4bbc2fc7949ab87b1b2435f0a1da8e6f8a752e2b"
+        },
+        "eval-calendar-heading-negative": {
+          "app.py": "29e6d5137d6acec7fe8cf9f9cc00742ea6cf6597d1cd22d930cd16c537ebc4c2"
+        },
+        "eval-ticket-summary-positive": {
+          "app.py": "b0a9080ba33149cf9ceec18f368da224edbbab5e36c04512dd7280726582445a"
+        },
+        "eval-ticket-summary-negative": {
+          "app.py": "0c44b2641b4b5c68375fae112a106f5af42123401240fc319978ffc6e2837565"
+        },
+        "eval-gallery-label-positive": {
+          "app.py": "1eb124482a92ddc6a7bfc2bf432d15fefded080dc43e14c94c138ebc414f9948"
+        },
+        "eval-gallery-label-negative": {
+          "app.py": "62d975fbc2dd9200e4e90059277d3b16fe2e2028e0d7319b08a2219797d4d36d"
+        },
+        "eval-program-badge-positive": {
+          "app.py": "47368c84397cdb0040f9bd1ccacf813444f2ebc7810fbd4ddfe5d49742270882"
+        },
+        "eval-program-badge-negative": {
+          "app.py": "26d192b7ea1536be070164ba9e8d1d8750ee7a32ab20ceaf2adc36aed2567e46"
+        },
+        "eval-community-announcement-positive": {
+          "app.py": "67e608699ae32a92bf34e34515bf5532449f86bbe1bf8c90e6f15257cd5d4c4e"
+        },
+        "eval-community-announcement-negative": {
+          "app.py": "40ed4f68985e2cbba8a0ccc6c65161f4b4abf0e2e36fc561aa9eb5b6e82070ce"
+        },
+        "eval-bulletin-reader-positive": {
+          "app.py": "108073c7c6a2a2a4db041e780d044d026fb21ebb1b765acd846786191b8b070f"
+        },
+        "eval-bulletin-reader-negative": {
+          "app.py": "d92f97b9e05702d52154c08c8cbc082fc24b58ef3aac1524ba6345ad3a242ed8"
+        },
+        "eval-harbor-metadata-positive": {
+          "app.py": "8d6c4d1e1ddc3199d43117f5030088140599edc28bfea8a3b2e9e2a592ac1f48"
+        },
+        "eval-harbor-metadata-negative": {
+          "app.py": "1031b2da86a1e70216dcd78094a45e36a5b16a6c08c8d2b06c1dfa3b3dc89773"
+        },
+        "eval-archive-index-positive": {
+          "app.py": "ac8ff01c9507ca0d40e9ceae471ec19ac3bf24a3b5b268866c1f1d792625fc63"
+        },
+        "eval-archive-index-negative": {
+          "app.py": "8345d426c2a051aad884d06ce1b827201a5188f3d0264f373c1004dd4f386699"
+        },
+        "eval-course-handouts-positive": {
+          "app.py": "045bc4f47088b26946b9db8f76c5ba58594ee70fff5b5d2cccd90539a85ca049"
+        },
+        "eval-course-handouts-negative": {
+          "app.py": "3b06ffe195d9ddffc074077e141bd5e4b0801e5fb54fe9251eff6e99f95d6d54"
+        },
+        "eval-event-flyers-positive": {
+          "app.py": "b11c1ea54705b1c98e7961558bdc27ebf2c56aec7487cb0c5be9a810e5fb37f7"
+        },
+        "eval-event-flyers-negative": {
+          "app.py": "4c066cc8c30a55c3e73b6317fa1b11384536dd17f6865503c9397e7b9f2bee90"
+        },
+        "eval-museum-audio-positive": {
+          "app.py": "cf5b4b5503468a2d816ae8249a3be99e27a5fe3f0d75978e7902774a2c727ac7"
+        },
+        "eval-museum-audio-negative": {
+          "app.py": "4a410a00c179991c681fe690c273a77e56fa11a356293d308784689989c2872f"
+        },
+        "eval-library-search-positive": {
+          "app.py": "a7888d03b7f8cd259c74569477e7b6bcfa12f72c7472202cc8e70ba1fe652e48"
+        },
+        "eval-library-search-negative": {
+          "app.py": "32199c4cc7c1e4f6e575607482028f5ffe756180ec74b64a9a77ba33c869d69c"
+        },
+        "eval-survey-summary-positive": {
+          "app.py": "c370df37f34a3e0a0556cf46503404894b2d468a0a2d1914a91b54dfab1917e7"
+        },
+        "eval-survey-summary-negative": {
+          "app.py": "19503c11607d51605e892241685786e92dc0866aaa308c0523ad16bc755d934c"
+        },
+        "eval-workshop-calendar-positive": {
+          "app.py": "78be3b951419a6801bdc1878b0a75f12cffc3ce676789f93e6da66effb33600a"
+        },
+        "eval-workshop-calendar-negative": {
+          "app.py": "20c12c7b27aca76b3464d0c75e80df81facac88b6a4c02806105f6bea16eea9d"
+        },
+        "eval-inventory-import-positive": {
+          "app.py": "9b4e11a855cfab302bb66492a7fdbd6c3a386ffce3c69baf24b07c73d8d5133d"
+        },
+        "eval-inventory-import-negative": {
+          "app.py": "9424b24bcea643125861248f424e48dd025d668a112b3da9f69597a9ec731f0d"
+        },
+        "eval-notebook-metadata-positive": {
+          "app.py": "98930c7c814a2bf2c6fb116a1d8adbdf20e60c65cf0d50fd0d0fa5bc0197ace6"
+        },
+        "eval-notebook-metadata-negative": {
+          "app.py": "cdfac4e378176b8c1026e94b474b9734390b2bde1f54486936330af96aa4f539"
+        },
+        "eval-preferences-upload-positive": {
+          "app.py": "e753fb30078707881a7c4f0604a535ecabfcd52e4d9c31b211212a43a2dd1fff"
+        },
+        "eval-preferences-upload-negative": {
+          "app.py": "681278445855a325fdec4861dfc0d7eb00de95012340c8ee5fc42959d455edb7"
+        }
+      },
+      "prompt_version": "python-review-v4",
+      "prompt_sha256": "d265ced05009271a31bf69ca42990fa1473b820849261795da03f9b47d2c00d9",
+      "dataset_sha256": "55aa5e1366f8614e58c234cc4c4ec8280517ddff7e6a23475c5b3f6e4e88c9f3"
+    },
+    "protocol_sha256": {
+      "detection.py": "3a6e96d6f04c4cf95bc2db42ff032df9fc07c97ab69dbc1b93d158efb918e352",
+      "evaluation.py": "37f6a9b6a17366d76e89f90d46beb28307d638cee70e599de2006b675743891b",
+      "model.py": "af18041e0406490548ae614a4a63af3da03683c4a4c1c5e26702a3dc287b5ccb",
+      "samples.py": "c4c71bf34c74946b191622d64156a0fa551d511675c599f87972f3bc3858be0a",
+      "scanner.py": "e124ada235e0b6590e7ec179e6b74f821d3b8fdb0258b9a4366ab955605811a6"
+    },
+    "model": {
+      "name": "deepseek-flash",
+      "endpoint_sha256": "948f1ecb6b48f91adc4e110d0351cd172b16450e9936d358992e0dfad7b863f3",
+      "request_parameters": {
+        "response_format": {
+          "type": "json_object"
+        },
+        "thinking": {
+          "type": "disabled"
+        },
+        "max_tokens": 2048
+      },
+      "timeout_seconds": 45.0
+    },
+    "scan_timeout_seconds": 60
+  }
+}

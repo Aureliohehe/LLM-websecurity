@@ -20,5 +20,95 @@
     "cwe_id": "CWE-22",
     "has_defect": false,
     "location": null
+  },
+  {
+    "sample_id": "eval-course-handouts-positive",
+    "project_id": "eval-course-handouts",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-course-handouts-positive",
+    "file_sha256": {
+      "app.py": "045bc4f47088b26946b9db8f76c5ba58594ee70fff5b5d2cccd90539a85ca049"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-22",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 8,
+      "end_line": 8
+    }
+  },
+  {
+    "sample_id": "eval-course-handouts-negative",
+    "project_id": "eval-course-handouts",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-course-handouts-negative",
+    "file_sha256": {
+      "app.py": "3b06ffe195d9ddffc074077e141bd5e4b0801e5fb54fe9251eff6e99f95d6d54"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-22",
+    "has_defect": false,
+    "location": null
+  },
+  {
+    "sample_id": "eval-event-flyers-positive",
+    "project_id": "eval-event-flyers",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-event-flyers-positive",
+    "file_sha256": {
+      "app.py": "b11c1ea54705b1c98e7961558bdc27ebf2c56aec7487cb0c5be9a810e5fb37f7"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-22",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 9,
+      "end_line": 9
+    }
+  },
+  {
+    "sample_id": "eval-event-flyers-negative",
+    "project_id": "eval-event-flyers",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-event-flyers-negative",
+    "file_sha256": {
+      "app.py": "4c066cc8c30a55c3e73b6317fa1b11384536dd17f6865503c9397e7b9f2bee90"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-22",
+    "has_defect": false,
+    "location": null
+  },
+  {
+    "sample_id": "eval-museum-audio-positive",
+    "project_id": "eval-museum-audio",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-museum-audio-positive",
+    "file_sha256": {
+      "app.py": "cf5b4b5503468a2d816ae8249a3be99e27a5fe3f0d75978e7902774a2c727ac7"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-22",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 9,
+      "end_line": 9
+    }
+  },
+  {
+    "sample_id": "eval-museum-audio-negative",
+    "project_id": "eval-museum-audio",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-museum-audio-negative",
+    "file_sha256": {
+      "app.py": "4a410a00c179991c681fe690c273a77e56fa11a356293d308784689989c2872f"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-22",
+    "has_defect": false,
+    "location": null
   }
 ]

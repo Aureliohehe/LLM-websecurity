@@ -1,0 +1,156 @@
+{
+  "model": {
+    "endpoint_sha256": "948f1ecb6b48f91adc4e110d0351cd172b16450e9936d358992e0dfad7b863f3",
+    "name": "deepseek-flash",
+    "request_parameters": {
+      "max_tokens": 2048,
+      "response_format": {
+        "type": "json_object"
+      },
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "timeout_seconds": 45.0
+  },
+  "modes": [
+    "sast",
+    "llm",
+    "hybrid"
+  ],
+  "protocol_sha256": {
+    "detection.py": "3a6e96d6f04c4cf95bc2db42ff032df9fc07c97ab69dbc1b93d158efb918e352",
+    "evaluation.py": "37f6a9b6a17366d76e89f90d46beb28307d638cee70e599de2006b675743891b",
+    "model.py": "af18041e0406490548ae614a4a63af3da03683c4a4c1c5e26702a3dc287b5ccb",
+    "samples.py": "c4c71bf34c74946b191622d64156a0fa551d511675c599f87972f3bc3858be0a",
+    "scanner.py": "e124ada235e0b6590e7ec179e6b74f821d3b8fdb0258b9a4366ab955605811a6"
+  },
+  "provenance": {
+    "dataset_sha256": "55aa5e1366f8614e58c234cc4c4ec8280517ddff7e6a23475c5b3f6e4e88c9f3",
+    "prompt_sha256": "d265ced05009271a31bf69ca42990fa1473b820849261795da03f9b47d2c00d9",
+    "prompt_version": "python-review-v4",
+    "rule_sha256": {
+      "command-injection.yml": "d0d536231a5e3647b91ede0ab9e2aa0f6dfee267e3fd37804badca2811f232d7",
+      "cross-site-scripting.yml": "92233d4a7687e604162466c05aaae975a4baa15587083e65b5ea097323ed49e7",
+      "hardcoded-credential.yml": "1c85455d1596ee3a690ceba22a55e1892f1a14615cb0a9087753657fe6c2c5d7",
+      "path-traversal.yml": "29747e66f98cc63ed0424b3ff41862d97ed04445cd7a2465691a5c371e9c8948",
+      "sql-injection.yml": "a11bc7bdd2688b19e23462cbf66cd53eb45b76fce576ce0dc011ee7b9e9af439",
+      "unsafe-deserialization.yml": "178f73823a4597ed8b9c3b4b8a24e023dd133232a667f494a2d2845bc20dc87e"
+    },
+    "sample_sha256": {
+      "eval-archive-index-negative": {
+        "app.py": "8345d426c2a051aad884d06ce1b827201a5188f3d0264f373c1004dd4f386699"
+      },
+      "eval-archive-index-positive": {
+        "app.py": "ac8ff01c9507ca0d40e9ceae471ec19ac3bf24a3b5b268866c1f1d792625fc63"
+      },
+      "eval-bulletin-reader-negative": {
+        "app.py": "d92f97b9e05702d52154c08c8cbc082fc24b58ef3aac1524ba6345ad3a242ed8"
+      },
+      "eval-bulletin-reader-positive": {
+        "app.py": "108073c7c6a2a2a4db041e780d044d026fb21ebb1b765acd846786191b8b070f"
+      },
+      "eval-calendar-heading-negative": {
+        "app.py": "29e6d5137d6acec7fe8cf9f9cc00742ea6cf6597d1cd22d930cd16c537ebc4c2"
+      },
+      "eval-calendar-heading-positive": {
+        "app.py": "2e90ca51b1364e98d069e58a4bbc2fc7949ab87b1b2435f0a1da8e6f8a752e2b"
+      },
+      "eval-community-announcement-negative": {
+        "app.py": "40ed4f68985e2cbba8a0ccc6c65161f4b4abf0e2e36fc561aa9eb5b6e82070ce"
+      },
+      "eval-community-announcement-positive": {
+        "app.py": "67e608699ae32a92bf34e34515bf5532449f86bbe1bf8c90e6f15257cd5d4c4e"
+      },
+      "eval-course-handouts-negative": {
+        "app.py": "3b06ffe195d9ddffc074077e141bd5e4b0801e5fb54fe9251eff6e99f95d6d54"
+      },
+      "eval-course-handouts-positive": {
+        "app.py": "045bc4f47088b26946b9db8f76c5ba58594ee70fff5b5d2cccd90539a85ca049"
+      },
+      "eval-event-flyers-negative": {
+        "app.py": "4c066cc8c30a55c3e73b6317fa1b11384536dd17f6865503c9397e7b9f2bee90"
+      },
+      "eval-event-flyers-positive": {
+        "app.py": "b11c1ea54705b1c98e7961558bdc27ebf2c56aec7487cb0c5be9a810e5fb37f7"
+      },
+      "eval-gallery-label-negative": {
+        "app.py": "62d975fbc2dd9200e4e90059277d3b16fe2e2028e0d7319b08a2219797d4d36d"
+      },
+      "eval-gallery-label-positive": {
+        "app.py": "1eb124482a92ddc6a7bfc2bf432d15fefded080dc43e14c94c138ebc414f9948"
+      },
+      "eval-harbor-metadata-negative": {
+        "app.py": "1031b2da86a1e70216dcd78094a45e36a5b16a6c08c8d2b06c1dfa3b3dc89773"
+      },
+      "eval-harbor-metadata-positive": {
+        "app.py": "8d6c4d1e1ddc3199d43117f5030088140599edc28bfea8a3b2e9e2a592ac1f48"
+      },
+      "eval-inventory-import-negative": {
+        "app.py": "9424b24bcea643125861248f424e48dd025d668a112b3da9f69597a9ec731f0d"
+      },
+      "eval-inventory-import-positive": {
+        "app.py": "9b4e11a855cfab302bb66492a7fdbd6c3a386ffce3c69baf24b07c73d8d5133d"
+      },
+      "eval-library-search-negative": {
+        "app.py": "32199c4cc7c1e4f6e575607482028f5ffe756180ec74b64a9a77ba33c869d69c"
+      },
+      "eval-library-search-positive": {
+        "app.py": "a7888d03b7f8cd259c74569477e7b6bcfa12f72c7472202cc8e70ba1fe652e48"
+      },
+      "eval-museum-audio-negative": {
+        "app.py": "4a410a00c179991c681fe690c273a77e56fa11a356293d308784689989c2872f"
+      },
+      "eval-museum-audio-positive": {
+        "app.py": "cf5b4b5503468a2d816ae8249a3be99e27a5fe3f0d75978e7902774a2c727ac7"
+      },
+      "eval-notebook-metadata-negative": {
+        "app.py": "cdfac4e378176b8c1026e94b474b9734390b2bde1f54486936330af96aa4f539"
+      },
+      "eval-notebook-metadata-positive": {
+        "app.py": "98930c7c814a2bf2c6fb116a1d8adbdf20e60c65cf0d50fd0d0fa5bc0197ace6"
+      },
+      "eval-postal-label-negative": {
+        "app.py": "d88963e10df2c6c576b9d292a14f9b80333972f37cba2cfcd5c2de41826d65fa"
+      },
+      "eval-postal-label-positive": {
+        "app.py": "178a2a6decd098e65a6f534826b16cee3808d37280ad33775e6c8e8d9e970684"
+      },
+      "eval-preferences-upload-negative": {
+        "app.py": "681278445855a325fdec4861dfc0d7eb00de95012340c8ee5fc42959d455edb7"
+      },
+      "eval-preferences-upload-positive": {
+        "app.py": "e753fb30078707881a7c4f0604a535ecabfcd52e4d9c31b211212a43a2dd1fff"
+      },
+      "eval-program-badge-negative": {
+        "app.py": "26d192b7ea1536be070164ba9e8d1d8750ee7a32ab20ceaf2adc36aed2567e46"
+      },
+      "eval-program-badge-positive": {
+        "app.py": "47368c84397cdb0040f9bd1ccacf813444f2ebc7810fbd4ddfe5d49742270882"
+      },
+      "eval-survey-summary-negative": {
+        "app.py": "19503c11607d51605e892241685786e92dc0866aaa308c0523ad16bc755d934c"
+      },
+      "eval-survey-summary-positive": {
+        "app.py": "c370df37f34a3e0a0556cf46503404894b2d468a0a2d1914a91b54dfab1917e7"
+      },
+      "eval-ticket-summary-negative": {
+        "app.py": "0c44b2641b4b5c68375fae112a106f5af42123401240fc319978ffc6e2837565"
+      },
+      "eval-ticket-summary-positive": {
+        "app.py": "b0a9080ba33149cf9ceec18f368da224edbbab5e36c04512dd7280726582445a"
+      },
+      "eval-workshop-calendar-negative": {
+        "app.py": "20c12c7b27aca76b3464d0c75e80df81facac88b6a4c02806105f6bea16eea9d"
+      },
+      "eval-workshop-calendar-positive": {
+        "app.py": "78be3b951419a6801bdc1878b0a75f12cffc3ce676789f93e6da66effb33600a"
+      }
+    },
+    "semgrep_version": "1.79.0"
+  },
+  "sample_count": 36,
+  "scan_timeout_seconds": 60,
+  "schema_version": 1,
+  "split": "evaluation"
+}

@@ -13,6 +13,7 @@ PROMPT_VERSION = "python-review-v4"
 POLICY_ID = "llm-source-review"
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 DEEPSEEK_MODEL = "deepseek-flash"
+REQUEST_TIMEOUT_SECONDS = 45.0
 FIXTURE_PLACEHOLDER = "course-fixture-placeholder"
 REDACTION = "REDACTED"
 MESSAGES = {
@@ -73,7 +74,7 @@ class ModelConfig:
     api_key: str = field(repr=False)
 
     @classmethod
-    def from_environment(cls) -> "ModelConfig":
+    def from_environment(cls, *, require_api_key: bool = True) -> "ModelConfig":
         base_url = os.environ.get("LLM_WEB_API_BASE", "").strip()
         model = os.environ.get("LLM_WEB_MODEL", "").strip()
         try:
@@ -95,15 +96,20 @@ class ModelConfig:
         if _is_deepseek(base):
             model = model or DEEPSEEK_MODEL
             api_key = api_key or os.environ.get("DEEPSEEK_API_KEY", "").strip()
-            if not api_key:
+            if require_api_key and not api_key:
                 raise ScanError("请设置 DEEPSEEK_API_KEY。")
-        elif not model or not api_key:
+        elif not model or (require_api_key and not api_key):
             raise ScanError("自定义模型服务需要配置 LLM_WEB_MODEL 和 LLM_WEB_API_KEY。")
         if not api_key.isascii() or any(not 33 <= ord(char) <= 126 for char in api_key):
             raise ScanError("模型 API 密钥格式无效。")
         base_path = base.raw_path.partition(b"?")[0].rstrip(b"/")
         endpoint = base.copy_with(raw_path=base_path + b"/chat/completions")
         return cls(endpoint=endpoint, model=model, api_key=api_key)
+
+    def request_parameters(self) -> dict[str, object]:
+        if _is_deepseek(self.endpoint):
+            return {"response_format": {"type": "json_object"}, "thinking": {"type": "disabled"}, "max_tokens": 2048}
+        return {}
 
 
 def approved_snapshot(root: Path, targets: list[str]) -> tuple[Sample, dict[str, str]]:
@@ -203,18 +209,13 @@ def request_json(
             {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
         ],
     }
-    if _is_deepseek(config.endpoint):
-        payload.update(
-            response_format={"type": "json_object"},
-            thinking={"type": "disabled"},
-            max_tokens=2048,
-        )
+    payload.update(config.request_parameters())
     try:
         response = client.post(
             config.endpoint,
             headers={"Authorization": f"Bearer {config.api_key}"},
             json=payload,
-            timeout=45.0,
+            timeout=REQUEST_TIMEOUT_SECONDS,
             follow_redirects=False,
         )
         response.raise_for_status()

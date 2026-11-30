@@ -20,5 +20,95 @@
     "cwe_id": "CWE-89",
     "has_defect": false,
     "location": null
+  },
+  {
+    "sample_id": "eval-library-search-positive",
+    "project_id": "eval-library-search",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-library-search-positive",
+    "file_sha256": {
+      "app.py": "a7888d03b7f8cd259c74569477e7b6bcfa12f72c7472202cc8e70ba1fe652e48"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-89",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 10,
+      "end_line": 10
+    }
+  },
+  {
+    "sample_id": "eval-library-search-negative",
+    "project_id": "eval-library-search",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-library-search-negative",
+    "file_sha256": {
+      "app.py": "32199c4cc7c1e4f6e575607482028f5ffe756180ec74b64a9a77ba33c869d69c"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-89",
+    "has_defect": false,
+    "location": null
+  },
+  {
+    "sample_id": "eval-survey-summary-positive",
+    "project_id": "eval-survey-summary",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-survey-summary-positive",
+    "file_sha256": {
+      "app.py": "c370df37f34a3e0a0556cf46503404894b2d468a0a2d1914a91b54dfab1917e7"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-89",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 11,
+      "end_line": 11
+    }
+  },
+  {
+    "sample_id": "eval-survey-summary-negative",
+    "project_id": "eval-survey-summary",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-survey-summary-negative",
+    "file_sha256": {
+      "app.py": "19503c11607d51605e892241685786e92dc0866aaa308c0523ad16bc755d934c"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-89",
+    "has_defect": false,
+    "location": null
+  },
+  {
+    "sample_id": "eval-workshop-calendar-positive",
+    "project_id": "eval-workshop-calendar",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-workshop-calendar-positive",
+    "file_sha256": {
+      "app.py": "78be3b951419a6801bdc1878b0a75f12cffc3ce676789f93e6da66effb33600a"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-89",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 10,
+      "end_line": 10
+    }
+  },
+  {
+    "sample_id": "eval-workshop-calendar-negative",
+    "project_id": "eval-workshop-calendar",
+    "source": "course-authored analysis-only specimen",
+    "directory": "eval-workshop-calendar-negative",
+    "file_sha256": {
+      "app.py": "20c12c7b27aca76b3464d0c75e80df81facac88b6a4c02806105f6bea16eea9d"
+    },
+    "split": "evaluation",
+    "cwe_id": "CWE-89",
+    "has_defect": false,
+    "location": null
   }
 ]
