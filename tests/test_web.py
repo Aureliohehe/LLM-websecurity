@@ -206,6 +206,7 @@ def test_scan_modes_and_traceable_report(tmp_path, model_transport, mode):
         assert scan["status"] == "succeeded"
         (finding,) = scan["findings"]
         assert finding["id"] == 1 and finding["repairable"]
+        assert finding["severity"] == "medium"
         expected = {"sast": ["semgrep"], "llm": ["llm"], "hybrid": ["semgrep", "llm"]}
         assert finding.get("sources", [finding["source"]]) == expected[mode]
         download = client.get(f"/api/tasks/{scan['id']}/report")
@@ -213,6 +214,40 @@ def test_scan_modes_and_traceable_report(tmp_path, model_transport, mode):
         assert download.json()["task"]["mode"] == mode
         assert len(download.json()["snapshot_sha256"]["app.py"]) == 64
         assert client.get("/api/tasks").json()[0]["finding_count"] == 1
+
+
+def test_legacy_reports_get_cwe_severity_and_task_uses_highest_known_rating(tmp_path):
+    database = tmp_path / "jobs.sqlite3"
+    store = JobStore(database)
+    store.initialize()
+    task = store.create_scan(POSITIVE, "hybrid")
+    assert store.claim()["id"] == task["id"]
+    cwes = ["CWE-798", "CWE-89", "CWE-22", "CWE-9999", "CWE-798"]
+    store.finish(
+        task["id"],
+        "succeeded",
+        report={
+            "schema_version": 1,
+            "scanned_files": ["app.py"],
+            "findings": [{"cwe_id": cwe} for cwe in cwes],
+        },
+    )
+    empty = store.create_scan(NEGATIVE, "sast")
+    assert store.claim()["id"] == empty["id"]
+    store.finish(
+        empty["id"], "succeeded", report={"schema_version": 1, "scanned_files": [], "findings": []}
+    )
+
+    with TestClient(create_app(database), base_url="http://localhost") as client:
+        no_findings, mixed = client.get("/api/tasks").json()
+        assert (no_findings["finding_count"], no_findings["severity"]) == (0, None)
+        assert (mixed["finding_count"], mixed["severity"]) == (len(cwes), "critical")
+        url = f"/api/tasks/{task['id']}"
+        for path in (url, f"{url}/report"):
+            findings = client.get(path).json()["findings"]
+            assert [finding["severity"] for finding in findings] == [
+                "medium", "critical", "high", None, "medium"
+            ]
 
 
 def test_repair_deduplicates_and_review_gates_exact_patch_download(tmp_path, model_transport):

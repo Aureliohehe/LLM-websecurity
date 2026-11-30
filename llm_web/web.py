@@ -23,6 +23,8 @@ from .verification import Validator, verify_in_docker
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend" / "dist"
+CWE_SEVERITY = {"CWE-89": "critical", "CWE-22": "high", "CWE-798": "medium"}
+SEVERITY_ORDER = ("low", "medium", "high", "critical")
 
 
 class ScanRequest(BaseModel):
@@ -69,6 +71,15 @@ def _public_job(row) -> dict:
 def _terminal(row) -> None:
     if row["status"] in ("queued", "running"):
         raise JobError(409, "任务仍在执行，报告尚不可用。")
+
+
+def _scan_report(row) -> dict | None:
+    if row["report"] is None:
+        return None
+    report = json.loads(row["report"])
+    for finding in report["findings"]:
+        finding["severity"] = CWE_SEVERITY.get(finding["cwe_id"])
+    return report
 
 
 def _attachment(name: str) -> dict[str, str]:
@@ -129,7 +140,17 @@ def create_app(
 
     @app.get("/api/tasks")
     def list_tasks():
-        return [dict(row) for row in store.scans()]
+        tasks = []
+        for row in store.scans():
+            task = dict(row)
+            cwes = json.loads(task.pop("finding_cwes"))
+            task["severity"] = max(
+                (CWE_SEVERITY[cwe] for cwe in cwes if cwe in CWE_SEVERITY),
+                key=SEVERITY_ORDER.index,
+                default=None,
+            )
+            tasks.append(task)
+        return tasks
 
     @app.post("/api/tasks", status_code=202)
     def create_task(body: ScanRequest):
@@ -212,7 +233,7 @@ def create_app(
     @app.get("/api/tasks/{task_id}")
     def get_task(task_id: str):
         row, repairs = store.scan_detail(task_id)
-        report = json.loads(row["report"]) if row["report"] is not None else None
+        report = _scan_report(row)
         sample = app.state.worker.samples.get(row["sample_id"])
         findings = [
             {
@@ -234,7 +255,7 @@ def create_app(
     def download_scan_report(task_id: str):
         row = store.get(task_id)
         _terminal(row)
-        data = json.loads(row["report"]) if row["report"] else {"schema_version": 1}
+        data = _scan_report(row) or {"schema_version": 1}
         data.update(task=_public_job(row))
         data["snapshot_sha256"] = json.loads(row["snapshot"]) if row["snapshot"] else None
         data["metadata"] = json.loads(row["metadata"]) if row["metadata"] else None

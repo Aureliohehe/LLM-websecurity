@@ -1,6 +1,7 @@
 export type Mode = 'sast' | 'llm' | 'hybrid'
 export type Status = 'queued' | 'running' | 'succeeded' | 'failed'
 export type Decision = 'approved' | 'rejected'
+export type Severity = 'critical' | 'high' | 'medium' | 'low'
 
 export interface Sample {
   id: string
@@ -22,6 +23,7 @@ export interface Job {
 
 export interface Summary extends Job {
   finding_count: number
+  severity?: Severity | null
   pending_reviews: number
   active_repairs: number
 }
@@ -35,7 +37,7 @@ export interface Finding {
   source: string
   sources?: string[]
   rule_id: string
-  severity?: 'critical' | 'high' | 'medium' | 'low'
+  severity?: Severity | null
   message: string
   repairable: boolean
 }

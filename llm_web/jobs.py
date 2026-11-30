@@ -104,6 +104,8 @@ class JobStore:
                 SELECT s.id, s.sample_id, s.mode, s.status, s.created_at, s.started_at, s.finished_at,
                        s.stage, s.error, u.filename AS upload_name,
                        COALESCE(json_array_length(s.report, '$.findings'), 0) AS finding_count,
+                       (SELECT json_group_array(DISTINCT json_extract(f.value, '$.cwe_id'))
+                        FROM json_each(s.report, '$.findings') f) AS finding_cwes,
                        (SELECT count(*) FROM jobs r WHERE r.parent_id = s.id
                         AND r.status = 'succeeded' AND r.review IS NULL) AS pending_reviews,
                        EXISTS (SELECT 1 FROM jobs r WHERE r.parent_id = s.id

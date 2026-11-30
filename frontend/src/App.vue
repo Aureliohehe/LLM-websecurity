@@ -513,7 +513,7 @@ onUnmounted(() => {
                 <th scope="col">代码 / 任务</th>
                 <th scope="col">扫描状态</th>
                 <th scope="col">检测配置</th>
-                <th scope="col">风险等级</th>
+                <th scope="col" title="按 CWE 默认等级取最高值">风险等级</th>
                 <th scope="col">发现</th>
                 <th scope="col">补丁审核</th>
                 <th scope="col">创建时间</th>
@@ -540,8 +540,10 @@ onUnmounted(() => {
                   <span class="mono source-label">{{ configuredSource[item.mode] }}</span>
                 </td>
                 <td>
-                  <span v-if="item.finding_count" class="muted" title="任务列表未提供风险等级">未评级</span
-                  ><span v-else class="muted">—</span>
+                  <span v-if="item.severity" class="severity" :class="item.severity">{{
+                    severityLabel(item.severity)
+                  }}</span>
+                  <span v-else class="muted">{{ item.finding_count ? '未评级' : '—' }}</span>
                 </td>
                 <td class="mono">
                   <span v-if="item.status === 'succeeded'">{{ item.finding_count }}</span
