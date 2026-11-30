@@ -25,6 +25,15 @@ class ScanError(Exception):
     """The requested scan could not be completed."""
 
 
+class FindingEvidence(TypedDict):
+    source: str
+    start_line: int
+    end_line: int
+    rule_id: str
+    message: NotRequired[str]
+    reason_code: NotRequired[str]
+
+
 class Finding(TypedDict):
     cwe_id: str
     path: str
@@ -34,6 +43,7 @@ class Finding(TypedDict):
     rule_id: str
     message: str
     sources: NotRequired[list[str]]
+    evidence: NotRequired[list[FindingEvidence]]
 
 
 class ScanReport(TypedDict):

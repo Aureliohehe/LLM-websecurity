@@ -101,6 +101,7 @@ def test_upload_scans_files_and_preserves_report(tmp_path, archive):
         assert scan["scanned_files"] == [path]
         (finding,) = scan["findings"]
         assert finding["path"] == path and not finding["repairable"]
+        assert client.get(f"{url}/findings/{finding['id']}/context").json() is None
         assert _repair(client, scan).status_code == 409
         assert client.get("/api/tasks").json()[0]["upload_name"] == filename
 
@@ -213,6 +214,14 @@ def test_scan_modes_and_traceable_report(tmp_path, model_transport, mode):
         assert download.headers["content-disposition"] == 'attachment; filename="scan.json"'
         assert download.json()["task"]["mode"] == mode
         assert len(download.json()["snapshot_sha256"]["app.py"]) == 64
+        assert download.json()["findings"][0].get("evidence") == finding.get("evidence")
+        context_url = f"/api/tasks/{scan['id']}/findings/{finding['id']}/context"
+        context = client.get(context_url).json()
+        assert context["lines"][finding["start_line"] - context["start_line"]] == 'api_token = "REDACTED"'
+        assert client.get(f"/api/tasks/{scan['id']}/findings/999/context").status_code == 404
+        with JobStore(tmp_path / "jobs.sqlite3").connect() as connection:
+            connection.execute("UPDATE jobs SET snapshot = '{}' WHERE id = ?", (scan["id"],))
+        assert client.get(context_url).json() is None
         assert client.get("/api/tasks").json()[0]["finding_count"] == 1
 
 

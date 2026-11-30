@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   ArrowDownToLine,
   ArrowLeft,
@@ -26,6 +26,7 @@ import {
   api,
   type Decision,
   type Finding,
+  type FindingContext,
   type Job,
   type Mode,
   type Repair,
@@ -130,7 +131,7 @@ const sourcesOf = (finding: Finding) => (finding.sources?.length ? finding.sourc
 const sourceLabel = (source: string) => (source === 'semgrep' ? 'Semgrep' : source === 'llm' ? 'LLM' : source)
 const severityLabel = (severity?: Finding['severity']) =>
   (severity && { critical: '严重', high: '高危', medium: '中危', low: '低危' }[severity]) || '未评级'
-const locationOf = (finding: Finding) =>
+const locationOf = (finding: Pick<Finding, 'path' | 'start_line' | 'end_line'>) =>
   `${finding.path}:${finding.start_line}${
     finding.end_line === finding.start_line ? '' : `–${finding.end_line}`
   }`
@@ -173,7 +174,37 @@ const findingGroups = computed(() => {
   }
   return groups
 })
-const selectedSources = computed(() => (selectedFinding.value ? sourcesOf(selectedFinding.value) : []))
+const selectedEvidence = computed(() => {
+  const finding = selectedFinding.value
+  return finding ? sourcesOf(finding).map((source) => ({
+    source,
+    entries: finding.evidence?.filter((entry) => entry.source === source) ?? [],
+  })) : []
+})
+const contextUrl = computed(() => {
+  const scan = task.value
+  const finding = selectedFinding.value
+  return scan?.id === taskId.value && finding && !scan.upload_name && editor.value === 'evidence'
+    ? `/tasks/${scan.id}/findings/${finding.id}/context`
+    : ''
+})
+const codeContext = ref<FindingContext | null>(null)
+const loadingContext = ref(false)
+watch(contextUrl, async (url, _, onCleanup) => {
+  codeContext.value = null
+  loadingContext.value = !!url
+  if (!url) return
+  let current = true
+  onCleanup(() => { current = false })
+  try {
+    const context = await api<FindingContext | null>(url)
+    if (current) codeContext.value = context
+  } catch {
+    // The report still provides the finding location when context is unavailable.
+  } finally {
+    if (current) loadingContext.value = false
+  }
+})
 const matchingRepairs = computed(
   () => task.value?.repairs.filter((item) => item.finding_id === findingId.value) ?? [],
 )
@@ -667,22 +698,32 @@ onUnmounted(() => {
                 severityLabel(selectedFinding.severity)
               }}</span>
             </div>
-            <article v-for="source in selectedSources" :key="source" class="evidence-source">
-              <h3>
-                {{ sourceLabel(source) }}
-                <span v-if="source === selectedFinding.source && selectedFinding.rule_id" class="mono">{{
-                  selectedFinding.rule_id
-                }}</span>
-              </h3>
-              <p v-if="source === selectedFinding.source">{{ selectedFinding.message }}</p>
-              <p v-else-if="source === 'llm'">此位置与静态告警合并。当前报告未保存独立的模型审查依据。</p>
+            <article v-for="{ source, entries } in selectedEvidence" :key="source" class="evidence-source">
+              <h3>{{ sourceLabel(source) }}</h3>
+              <template v-if="entries.length">
+                <div v-for="entry in entries" :key="`${entry.start_line}-${entry.end_line}`" class="evidence-entry">
+                  <p class="mono">{{ locationOf({ ...entry, path: selectedFinding.path }) }} · {{ entry.rule_id }}</p>
+                  <p>{{ entry.message ?? '本次模型输出未提供可识别的具体依据。' }}</p>
+                </div>
+              </template>
+              <template v-else-if="source === selectedFinding.source">
+                <p class="mono">{{ locationOf(selectedFinding) }} · {{ selectedFinding.rule_id }}</p>
+                <p>{{ selectedFinding.message }}</p>
+              </template>
               <p v-else>当前报告未保存此来源的独立证据。</p>
             </article>
             <div class="evidence-source">
               <h3>代码上下文</h3>
-              <p v-if="repair?.patch">补丁 Diff 包含此次修改前后的代码片段。</p>
-              <p v-else-if="task.upload_name">扫描报告提供文件相对路径和行号。</p>
-              <p v-else>扫描报告提供文件和行号。生成补丁后，可查看修改附近的代码。</p>
+              <ol v-if="codeContext" class="source-context mono" :start="codeContext.start_line">
+                <li v-for="(line, index) in codeContext.lines" :key="index"
+                  :class="{ 'source-hit': codeContext.start_line + index >= selectedFinding.start_line &&
+                    codeContext.start_line + index <= selectedFinding.end_line }">
+                  <code>{{ line || ' ' }}</code>
+                </li>
+              </ol>
+              <p v-else-if="loadingContext" role="status">正在读取代码上下文。</p>
+              <p v-else-if="task.upload_name">上传任务可通过报告中的文件和行号定位。</p>
+              <p v-else>扫描时的代码上下文不可用，仍可按报告中的文件和行号定位。</p>
               <button v-if="repair?.patch" class="text-button" @click="openEditor('diff')">
                 查看补丁 Diff <ChevronRight :size="14" aria-hidden="true" />
               </button>

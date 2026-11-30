@@ -680,7 +680,7 @@ tr:hover td {
   gap: 6px 10px;
   font-size: 0.89rem;
 }
-.evidence-source h3 .mono {
+.evidence-source .mono {
   color: var(--muted);
   font-size: 0.77rem;
   overflow-wrap: anywhere;
@@ -690,6 +690,25 @@ tr:hover td {
   margin-top: 6px;
   color: var(--muted);
   font-size: 0.88rem;
+}
+.evidence-entry + .evidence-entry {
+  margin-top: 12px;
+}
+.source-context {
+  margin: 8px 0 0;
+  padding: 6px 8px 6px 4ch;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  line-height: 1.5;
+}
+.source-context code {
+  white-space: pre;
+}
+.source-context .source-hit {
+  background: var(--high-bg);
+  color: var(--high);
 }
 .diff {
   max-height: 62vh;

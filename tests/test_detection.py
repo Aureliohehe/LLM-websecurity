@@ -52,7 +52,7 @@ def test_llm_sends_redacted_sources_and_validates_report(model_environment):
         assert "course-fixture-placeholder" not in source
         assert '"REDACTED"' in source.splitlines()[3]
         # The same finding may occur twice or carry arbitrary untrusted text.
-        finding = {**_finding(), "message": "course-fixture-placeholder"}
+        finding = {**_finding(), "message": "course-fixture-placeholder", "reason": "untrusted_path"}
         return _response([finding, finding])
 
     with httpx.Client(transport=httpx.MockTransport(respond)) as client:
@@ -60,6 +60,7 @@ def test_llm_sends_redacted_sources_and_validates_report(model_environment):
     (finding,) = result.report["findings"]
     assert finding["source"] == "llm"
     assert finding["rule_id"] == "llm-source-review"
+    assert "message" not in finding["evidence"][0]
     assert "course-fixture-placeholder" not in json.dumps(result.report)
     assert result.model_name == "test-model"
     assert result.tokens == USAGE
@@ -106,7 +107,11 @@ def test_hybrid_keeps_static_location_and_distinct_findings(model_environment):
         context = json.loads(json.loads(request.content)["messages"][1]["content"])
         (static,) = context["static_findings"]
         assert static["start_line"] == static["end_line"] == 4
-        return _response([_finding(start_line=3, end_line=5), _finding("CWE-22")])
+        return _response([
+            {**_finding(start_line=3, end_line=5), "reason": "literal_credential"},
+            _finding(start_line=4, end_line=5),
+            _finding("CWE-22"),
+        ])
 
     with httpx.Client(transport=httpx.MockTransport(respond)) as client:
         result = detect(POSITIVE, "hybrid", client=client)
@@ -115,6 +120,11 @@ def test_hybrid_keeps_static_location_and_distinct_findings(model_environment):
     assert static["rule_id"] == "python-hardcoded-credential"
     assert static["sources"] == ["semgrep", "llm"]
     assert (static["start_line"], static["end_line"]) == (4, 4)
+    assert [(item["source"], item["start_line"], item["end_line"]) for item in static["evidence"]] == [
+        ("semgrep", 4, 4), ("llm", 3, 5), ("llm", 4, 5)
+    ]
+    assert static["evidence"][1]["reason_code"] == "literal_credential"
+    assert "字面量" in static["evidence"][1]["message"]
     assert by_cwe["CWE-22"]["source"] == "llm"
 
 

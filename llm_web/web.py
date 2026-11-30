@@ -14,6 +14,7 @@ from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from . import model, scanner
 from .detection import MODES
 from .jobs import JobError, JobStore, JobWorker
 from .samples import development_samples
@@ -250,6 +251,34 @@ def create_app(
             "metadata": json.loads(row["metadata"]) if row["metadata"] else None,
             "scanned_files": report["scanned_files"] if report else [],
         }
+
+    @app.get("/api/tasks/{task_id}/findings/{finding_id}/context")
+    def finding_context(task_id: str, finding_id: int):
+        row = store.get(task_id)
+        report = json.loads(row["report"]) if row["report"] else None
+        findings = report["findings"] if report else []
+        if not 1 <= finding_id <= len(findings):
+            raise JobError(404, "扫描报告中没有这条告警。")
+        sample = app.state.worker.samples.get(row["sample_id"])
+        if sample is None or row["upload_name"] is not None or row["snapshot"] is None:
+            return None
+        try:
+            root, targets = scanner.prepare_project(sample.directory)
+            registered, sources = model.approved_snapshot(root, targets)
+        except ScanError:
+            return None
+        if registered.file_sha256 != json.loads(row["snapshot"]):
+            return None
+        finding = findings[finding_id - 1]
+        source = model.redact_sources(sources).get(finding["path"])
+        if source is None:
+            return None
+        lines = source.splitlines()
+        if not 1 <= finding["start_line"] <= finding["end_line"] <= len(lines):
+            return None
+        start = max(1, finding["start_line"] - 3)
+        end = min(len(lines), finding["end_line"] + 3, start + 10)
+        return {"start_line": start, "lines": lines[start - 1 : end]}
 
     @app.get("/api/tasks/{task_id}/report")
     def download_scan_report(task_id: str):

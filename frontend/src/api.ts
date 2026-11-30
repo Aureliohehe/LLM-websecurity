@@ -36,10 +36,24 @@ export interface Finding {
   end_line: number
   source: string
   sources?: string[]
+  evidence?: FindingEvidence[]
   rule_id: string
   severity?: Severity | null
   message: string
   repairable: boolean
+}
+
+interface FindingEvidence {
+  source: string
+  start_line: number
+  end_line: number
+  rule_id: string
+  message?: string
+}
+
+export interface FindingContext {
+  start_line: number
+  lines: string[]
 }
 
 export interface Repair extends Job {
