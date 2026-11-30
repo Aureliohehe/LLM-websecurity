@@ -17,6 +17,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import model, scanner
 from .detection import MODES
 from .jobs import JobError, JobStore, JobWorker
+from .repair import supports_repair
 from .samples import development_samples
 from .scanner import ScanError
 from .uploads import MAX_SOURCE_BYTES, MAX_UPLOAD_BYTES, upload_filename
@@ -24,7 +25,14 @@ from .verification import Validator, verify_in_docker
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend" / "dist"
-CWE_SEVERITY = {"CWE-89": "critical", "CWE-22": "high", "CWE-798": "medium"}
+CWE_SEVERITY = {
+    "CWE-22": "high",
+    "CWE-78": "critical",
+    "CWE-79": "medium",
+    "CWE-89": "critical",
+    "CWE-502": "critical",
+    "CWE-798": "medium",
+}
 SEVERITY_ORDER = ("low", "medium", "high", "critical")
 
 
@@ -240,7 +248,7 @@ def create_app(
             {
                 **finding,
                 "id": index,
-                "repairable": sample is not None and finding["cwe_id"] == sample.cwe_id,
+                "repairable": supports_repair(sample, finding["cwe_id"]),
             }
             for index, finding in enumerate(report["findings"] if report else [], start=1)
         ]

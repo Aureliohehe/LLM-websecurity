@@ -11,7 +11,7 @@ import httpx
 
 from . import model, scanner
 from .detection import Detection, DetectionError, detect
-from .repair import repair_from_report
+from .repair import repair_from_report, supports_repair
 from .samples import Sample
 from .uploads import unpack_upload
 from .verification import Validator, verify_in_docker
@@ -165,7 +165,7 @@ class JobStore:
             if scan["upload_name"] is not None:
                 raise JobError(409, "候选补丁生成仅适用于课程样本。")
             sample = samples.get(scan["sample_id"])
-            if sample is None or findings[finding_id - 1]["cwe_id"] != sample.cwe_id:
+            if not supports_repair(sample, findings[finding_id - 1]["cwe_id"]):
                 raise JobError(409, "这条告警超出当前样本的修复范围。")
             existing = connection.execute(
                 "SELECT * FROM jobs WHERE parent_id = ? AND finding_id = ? AND status IN ('queued', 'running')",

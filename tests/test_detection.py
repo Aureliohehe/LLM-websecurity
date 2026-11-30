@@ -144,7 +144,7 @@ def test_merge_disjoint_findings_and_keep_static_only_alerts():
         (lambda: httpx.Response(200, text="invalid JSON"), "无效的 JSON"),
         (lambda: _response([_finding(path="../other.py")]), "无效的 CWE"),
         (lambda: _response([_finding(end_line=999)]), "无效的 CWE"),
-        (lambda: _response([_finding(cwe_id="CWE-79")]), "无效的 CWE"),
+        (lambda: _response([_finding(cwe_id="CWE-9999")]), "无效的 CWE"),
     ],
 )
 def test_model_http_and_report_errors(response, message, model_environment):
@@ -194,6 +194,9 @@ def test_batch_records_three_modes_and_separates_failures(model_environment):
             ('"REDACTED"', _finding()),
             ('cursor.execute(f"', _finding("CWE-89", start_line=10, end_line=10)),
             ("return send_file(", _finding("CWE-22", start_line=11, end_line=11)),
+            ("Markup(request.args.get", _finding("CWE-79", start_line=9, end_line=9)),
+            ("shell=True", _finding("CWE-78", start_line=9, end_line=9)),
+            ("pickle.loads", _finding("CWE-502", start_line=9, end_line=9)),
         ]:
             if marker in source:
                 return _response([finding])
@@ -201,20 +204,20 @@ def test_batch_records_three_modes_and_separates_failures(model_environment):
 
     with httpx.Client(transport=httpx.MockTransport(respond)) as client:
         report = evaluate(client=client)
-    assert len(report["runs"]) == 18
-    all_success = {"TP": 3, "FP": 0, "TN": 3, "FN": 0, "failed": 0, "total": 6}
+    assert len(report["runs"]) == 36
+    all_success = {"TP": 6, "FP": 0, "TN": 6, "FN": 0, "failed": 0, "total": 12}
     assert report["summary"]["sast"] == report["summary"]["hybrid"] == all_success
-    assert report["summary"]["llm"] == {**all_success, "TN": 2, "failed": 1}
+    assert report["summary"]["llm"] == {**all_success, "TN": 5, "failed": 1}
     assert report["metrics"]["sast"]["f1"] == 1
-    assert report["metrics"]["sast"]["token_usage"]["total_tokens"] == {"runs": 6, "total": 0}
-    assert report["metrics"]["llm"]["scored"] == 5
+    assert report["metrics"]["sast"]["token_usage"]["total_tokens"] == {"runs": 12, "total": 0}
+    assert report["metrics"]["llm"]["scored"] == 11
     assert report["metrics"]["llm"]["token_usage"]["total_tokens"] == {
-        "runs": 5, "total": 5 * USAGE["total_tokens"]
+        "runs": 11, "total": 11 * USAGE["total_tokens"]
     }
     path_traversal = report["by_cwe"]["llm"]["CWE-22"]
     assert (path_traversal["TP"], path_traversal["failed"], path_traversal["total"]) == (1, 1, 2)
     assert path_traversal["false_positive_rate"] is None
-    assert len(report["provenance"]["sample_sha256"]) == 6
+    assert len(report["provenance"]["sample_sha256"]) == 12
     (failure,) = [run for run in report["runs"] if run["status"] == "failed"]
     assert failure["stage"] == "llm"
     assert "report" not in failure
@@ -231,6 +234,6 @@ def test_evaluate_cli_writes_report_and_returns_failure(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["llm_web", "evaluate", "--mode", "llm"])
     assert main() == 1
     result = json.loads(capsys.readouterr().out)
-    assert result["summary"]["llm"]["failed"] == 6
+    assert result["summary"]["llm"]["failed"] == 12
     assert result["metrics"]["llm"]["f1"] is None
     assert result["metrics"]["llm"]["mean_elapsed_ms"] is None

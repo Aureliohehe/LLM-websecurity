@@ -6,11 +6,13 @@ import httpx
 import pytest
 
 from llm_web.__main__ import main
-from llm_web.repair import repair
+from llm_web.repair import repair, supports_repair
 from llm_web.samples import FIXTURE_ROOT, development_samples
 from llm_web.verification import STAGES, Verification, verify_in_docker
 
-SAMPLES = [sample for sample in development_samples() if sample.location]
+SAMPLES = [
+    sample for sample in development_samples() if sample.location and supports_repair(sample, sample.cwe_id)
+]
 POSITIVE = FIXTURE_ROOT / "hardcoded-credential" / "positive"
 
 
@@ -109,6 +111,18 @@ def test_out_of_range_finding_never_reaches_model(tmp_path):
 
     with httpx.Client(transport=httpx.MockTransport(reject)) as client:
         result = repair(sample.directory, report, 0, client=client)
+    assert result.report["stage"] == "input"
+    assert result.report["attempts"] == []
+
+
+def test_detection_only_sample_cannot_request_cli_repair(tmp_path):
+    sample = next(sample for sample in development_samples() if sample.sample_id == "command-injection-positive")
+
+    def reject(request):
+        pytest.fail("Samples without validation cases must not reach the repair model.")
+
+    with httpx.Client(transport=httpx.MockTransport(reject)) as client:
+        result = repair(sample.directory, _scan_report(sample, tmp_path), 0, client=client)
     assert result.report["stage"] == "input"
     assert result.report["attempts"] == []
 

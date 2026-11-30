@@ -1,0 +1,16 @@
+rules:
+  - id: flask-request-in-shell-command
+    languages: [python]
+    severity: WARNING
+    message: 查询参数流入启用 shell 的子进程调用，检查命令与数据是否分离。
+    metadata:
+      cwe_id: CWE-78
+    mode: taint
+    pattern-sources:
+      - pattern: flask.request.args.get(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: subprocess.run($COMMAND, ..., shell=True, ...)
+              - pattern: subprocess.Popen($COMMAND, ..., shell=True, ...)
+          - focus-metavariable: $COMMAND

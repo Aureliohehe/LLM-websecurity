@@ -1,0 +1,15 @@
+rules:
+  - id: flask-request-marked-as-html
+    languages: [python]
+    severity: WARNING
+    message: 查询参数未经转义便被标记为可信 HTML，检查输出编码。
+    metadata:
+      cwe_id: CWE-79
+    mode: taint
+    pattern-sources:
+      - pattern: flask.request.args.get(...)
+    pattern-sanitizers:
+      - pattern: markupsafe.escape(...)
+        exact: true
+    pattern-sinks:
+      - pattern: markupsafe.Markup(...)

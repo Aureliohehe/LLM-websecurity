@@ -7,6 +7,7 @@ from time import perf_counter
 import httpx
 
 from . import model, scanner
+from .samples import Sample
 from .scanner import ScanError
 from .verification import STAGES, Validator, verify_in_docker
 
@@ -30,6 +31,10 @@ SYSTEM_PROMPT = (
 class RepairResult:
     report: dict
     patch: str | None = None
+
+
+def supports_repair(sample: Sample | None, cwe_id: str) -> bool:
+    return sample is not None and cwe_id == sample.cwe_id and cwe_id in PROTECTION_REQUIREMENTS
 
 
 def _finding(report: dict | None, index: int, sources: dict[str, str], supported_cwe: str) -> dict:
@@ -126,6 +131,8 @@ def repair_from_report(
     try:
         root, targets = scanner.prepare_project(project)
         sample, snapshot = model.approved_snapshot(root, targets)
+        if not supports_repair(sample, sample.cwe_id):
+            raise ScanError("该课程样本暂无补丁验证用例。")
         finding = _finding(scan_report, index, snapshot, sample.cwe_id)
     except ScanError as error:
         return RepairResult({**report, "stage": "input", "error": str(error)})

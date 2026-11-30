@@ -201,7 +201,7 @@ def test_scan_modes_and_traceable_report(tmp_path, model_transport, mode):
         base_url="http://localhost",
     ) as client:
         response = client.get("/api/samples")
-        assert len(response.json()) == 6
+        assert len(response.json()) == 12
         assert set(response.json()[0]) == {"id", "cwe_id"}
         scan = _scan(client, mode=mode)
         assert scan["status"] == "succeeded"
@@ -223,6 +223,40 @@ def test_scan_modes_and_traceable_report(tmp_path, model_transport, mode):
             connection.execute("UPDATE jobs SET snapshot = '{}' WHERE id = ?", (scan["id"],))
         assert client.get(context_url).json() is None
         assert client.get("/api/tasks").json()[0]["finding_count"] == 1
+
+
+@pytest.mark.parametrize(
+    ("sample_id", "cwe", "reason", "severity"),
+    [
+        ("command-injection-positive", "CWE-78", "untrusted_shell_command", "critical"),
+        ("cross-site-scripting-positive", "CWE-79", "unescaped_trusted_html", "medium"),
+        ("unsafe-deserialization-positive", "CWE-502", "untrusted_pickle_input", "critical"),
+    ],
+)
+def test_new_cwes_expose_hybrid_evidence_but_have_no_repair_case(tmp_path, monkeypatch, sample_id, cwe, reason, severity):
+    monkeypatch.setenv("LLM_WEB_API_BASE", "https://model.example.test/v1")
+    monkeypatch.setenv("LLM_WEB_MODEL", "test-model")
+    monkeypatch.setenv("LLM_WEB_API_KEY", "test-model-key")
+
+    def respond(request):
+        context = json.loads(json.loads(request.content)["messages"][1]["content"])
+        (static,) = context["static_findings"]
+        assert static["cwe_id"] == cwe
+        item = {"cwe_id": cwe, "path": "app.py", "start_line": 9, "end_line": 9, "reason": reason}
+        content = json.dumps({"findings": [item]})
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    app = create_app(tmp_path / "jobs.sqlite3", transport=httpx.MockTransport(respond))
+    with TestClient(app, base_url="http://localhost") as client:
+        scan = _scan(client, sample_id, "hybrid")
+        assert scan["status"] == "succeeded", scan["error"]
+        (finding,) = scan["findings"]
+        assert finding["severity"] == severity and not finding["repairable"]
+        static, model = finding["evidence"]
+        assert static["source"] == "semgrep" and model["reason_code"] == reason
+        assert _repair(client, scan).status_code == 409
+        report = client.get(f"/api/tasks/{scan['id']}/report").json()
+        assert report["findings"][0]["evidence"] == finding["evidence"]
 
 
 def test_legacy_reports_get_cwe_severity_and_task_uses_highest_known_rating(tmp_path):

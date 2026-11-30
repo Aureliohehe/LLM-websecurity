@@ -1,0 +1,32 @@
+[
+  {
+    "sample_id": "cross-site-scripting-positive",
+    "project_id": "flask-cross-site-scripting",
+    "source": "course-authored analysis-only fixture",
+    "directory": "positive",
+    "file_sha256": {
+      "app.py": "12fa50eedffd58f847a7b4e713227a514879e302beaff4cca322ceb1e0bb6d35"
+    },
+    "split": "development",
+    "cwe_id": "CWE-79",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 9,
+      "end_line": 9
+    }
+  },
+  {
+    "sample_id": "cross-site-scripting-negative",
+    "project_id": "flask-cross-site-scripting",
+    "source": "course-authored analysis-only fixture",
+    "directory": "negative",
+    "file_sha256": {
+      "app.py": "9717a6f0b05342c0b1a0c5b52b69553d27346a5d1dc2e646b6016d17342547b6"
+    },
+    "split": "development",
+    "cwe_id": "CWE-79",
+    "has_defect": false,
+    "location": null
+  }
+]

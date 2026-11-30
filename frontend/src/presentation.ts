@@ -4,6 +4,9 @@ const sampleNames: Record<string, string> = {
   'hardcoded-credential': '硬编码凭据',
   'sql-injection': 'SQL 注入',
   'path-traversal': '路径遍历',
+  'cross-site-scripting': '跨站脚本',
+  'command-injection': '操作系统命令注入',
+  'unsafe-deserialization': '不安全反序列化',
 }
 
 export const configuredSource: Record<Mode, string> = { sast: 'Semgrep', llm: 'LLM', hybrid: 'Semgrep + LLM' }

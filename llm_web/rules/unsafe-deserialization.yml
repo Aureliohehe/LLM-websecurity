@@ -1,0 +1,13 @@
+rules:
+  - id: flask-request-pickle-deserialization
+    languages: [python]
+    severity: WARNING
+    message: 请求体进入 pickle 反序列化，检查数据来源和解析格式。
+    metadata:
+      cwe_id: CWE-502
+    mode: taint
+    pattern-sources:
+      - pattern: flask.request.get_data(...)
+      - pattern: flask.request.data
+    pattern-sinks:
+      - pattern: pickle.loads(...)

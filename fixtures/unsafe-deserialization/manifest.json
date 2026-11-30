@@ -1,0 +1,32 @@
+[
+  {
+    "sample_id": "unsafe-deserialization-positive",
+    "project_id": "flask-unsafe-deserialization",
+    "source": "course-authored analysis-only fixture",
+    "directory": "positive",
+    "file_sha256": {
+      "app.py": "d964ed5ac58e9704149ac9238a6edbfe4781ce70f4a6922dcdd4c5b9aeafae33"
+    },
+    "split": "development",
+    "cwe_id": "CWE-502",
+    "has_defect": true,
+    "location": {
+      "path": "app.py",
+      "start_line": 9,
+      "end_line": 9
+    }
+  },
+  {
+    "sample_id": "unsafe-deserialization-negative",
+    "project_id": "flask-unsafe-deserialization",
+    "source": "course-authored analysis-only fixture",
+    "directory": "negative",
+    "file_sha256": {
+      "app.py": "d9db8d8dc90462f7a320d99a861e060cfc31540dca6c4f6fb97f886702bf6f2f"
+    },
+    "split": "development",
+    "cwe_id": "CWE-502",
+    "has_defect": false,
+    "location": null
+  }
+]
