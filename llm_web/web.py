@@ -297,7 +297,14 @@ def create_app(
             raise JobError(404, "未找到归档实验产物。")
         detection = json.loads(FROZEN_REPORT.read_text(encoding="utf-8"))
         repairs = json.loads(REPAIR_EXPERIMENT.read_text(encoding="utf-8"))
-        return {"detection": _evaluation_summary(detection), "repairs": repairs["summary"]}
+        summary = repairs["summary"]
+        if "cases" in repairs:
+            for mode in summary.values():
+                mode["generated"] = 0
+            for case in repairs["cases"]:
+                if case["repair"] and "candidate_attempt" in case["repair"]["report"]:
+                    summary[case["mode"] or "fixed_input"]["generated"] += 1
+        return {"detection": _evaluation_summary(detection), "repairs": summary}
 
     @app.get("/api/evaluation/runs")
     def evaluation_latest():
@@ -320,7 +327,9 @@ def create_app(
         return {"id": identifier}
 
     @app.get("/api/evaluation/report/{source}")
-    def evaluation_report(source: Literal["frozen", "development"]):
+    def evaluation_report(source: Literal["frozen", "development", "repair"]):
+        if source == "repair" and REPAIR_EXPERIMENT.is_file():
+            return FileResponse(REPAIR_EXPERIMENT, media_type="application/json", headers=_attachment("repair-validation.json"))
         if source == "frozen" and FROZEN_REPORT.is_file():
             return FileResponse(FROZEN_REPORT, media_type="application/json", headers=_attachment("frozen-detection.json"))
         row = store.latest_evaluation() if source == "development" else None

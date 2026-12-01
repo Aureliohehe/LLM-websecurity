@@ -312,6 +312,11 @@ def test_workbench_catalogs_settings_and_approved_download(tmp_path, model_trans
         archive = client.get("/api/evaluation/archive").json()
         assert archive["detection"]["summary"]["hybrid"]["total"] == 36
         assert client.get("/api/evaluation/report/frozen").json()["split"] == "evaluation"
+        assert archive["repairs"]["sast"]["started_repair"] == 3
+        assert archive["repairs"]["sast"]["generated"] == 2
+        repair_report = client.get("/api/evaluation/report/repair")
+        assert repair_report.json()["summary"]["sast"]["validated"] == 2
+        assert "repair-validation.json" in repair_report.headers["content-disposition"]
         settings = client.get("/api/settings").json()
         assert len(settings["rules"]) == 6
 

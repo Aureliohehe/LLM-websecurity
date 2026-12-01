@@ -1,0 +1,379 @@
+.evaluation-page {
+  max-width: 1320px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+.evaluation-title h1 {
+  margin-block: 5px 7px;
+  font-size: clamp(1.75rem, 2.6vw, 2rem);
+}
+
+.evaluation-title > p:last-child {
+  color: var(--muted);
+  font-size: .94rem;
+}
+
+.evaluation-kicker {
+  color: var(--action);
+  font: 550 .73rem/1.4 var(--mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.evaluation-toolbar,
+.evaluation-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.evaluation-toolbar {
+  margin-top: 18px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.evaluation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.evaluation-tabs button {
+  min-height: 40px;
+  padding: 6px 0;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.evaluation-tabs button:hover,
+.evaluation-tabs button[aria-pressed='true'] {
+  color: var(--action);
+}
+
+.evaluation-tabs button[aria-pressed='true'] {
+  border-bottom-color: var(--action);
+  font-weight: 650;
+}
+
+.evaluation-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-bottom: 6px;
+}
+
+.evaluation-status {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.evaluation-section {
+  min-width: 0;
+  margin-top: 36px;
+}
+
+.evaluation-section-heading {
+  margin-bottom: 12px;
+}
+
+.evaluation-section-heading h2 {
+  margin-top: 3px;
+  font-size: 1.31rem;
+  line-height: 1.35;
+}
+
+.evaluation-meta,
+.evaluation-note,
+.evaluation-footnote {
+  color: var(--muted);
+  font-size: .83rem;
+  line-height: 1.55;
+}
+
+.evaluation-meta {
+  margin-top: 4px;
+}
+
+.evaluation-note {
+  margin-top: 9px;
+}
+
+.evaluation-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  color: var(--action);
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.evaluation-download:hover {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.evaluation-page > .notice {
+  margin-top: 12px;
+}
+
+.evaluation-scope {
+  min-width: 0;
+  margin: 15px 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.evaluation-scope legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: .85rem;
+  font-weight: 650;
+}
+
+.evaluation-scope-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.evaluation-scope-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  font-size: .875rem;
+}
+
+.evaluation-scope-options input {
+  margin: 0;
+  accent-color: var(--action);
+}
+
+.evaluation-scope-options label:has(:checked) {
+  color: var(--action);
+  font-weight: 650;
+}
+
+.evaluation-scope-options label:has(:disabled) {
+  cursor: default;
+  color: var(--muted);
+}
+
+.evaluation-scope-options small {
+  margin-left: 3px;
+  font-size: .75rem;
+}
+
+.evaluation-scope p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: .83rem;
+}
+
+.evaluation-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.evaluation-table {
+  border-top: 2px solid var(--action);
+  border-bottom: 1px solid var(--line-strong);
+  font-size: .9rem;
+}
+
+.evaluation-table :is(th, td) {
+  height: 44px;
+  padding: 7px clamp(9px, 1.4vw, 20px);
+  border: 0;
+  background: transparent;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.evaluation-table thead th {
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.evaluation-table th[scope='row'] {
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.evaluation-table :is(thead th:not(:first-child), td) {
+  text-align: right;
+}
+
+.evaluation-table td {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: .88rem;
+}
+
+.detection-table {
+  min-width: 420px;
+  table-layout: fixed;
+}
+
+.detection-table thead th:first-child {
+  width: 34%;
+}
+
+.evaluation-table .evaluation-group th {
+  height: 35px;
+  padding-top: 10px;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 650;
+}
+
+.evaluation-table tbody + tbody .evaluation-group th {
+  border-top: 1px solid var(--line);
+}
+
+.evaluation-f1 th,
+.evaluation-f1 td {
+  font-weight: 650;
+}
+
+.evaluation-table .evaluation-best {
+  color: var(--action);
+  font-weight: 700;
+}
+
+.evaluation-observation {
+  margin-top: 12px;
+  padding-left: 13px;
+  border-left: 2px solid var(--line-strong);
+}
+
+.evaluation-observation h3 {
+  font-size: .86rem;
+  font-weight: 650;
+}
+
+.evaluation-observation p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.matrix-switch {
+  gap: 12px;
+}
+
+.matrix-table tbody tr + tr,
+.repair-table tbody tr + tr {
+  border-top: 1px solid var(--line);
+}
+
+.evaluation-cwe {
+  display: inline-block;
+  width: 7.7ch;
+  color: var(--action);
+  font: 550 .82rem var(--mono);
+}
+
+.evaluation-cwe-name {
+  display: inline-block;
+  margin-left: 8px;
+  white-space: normal;
+}
+
+.matrix-table td {
+  padding-block: 4px;
+}
+
+.evaluation-matrix-cell {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  padding: 4px 7px;
+  margin-right: -7px;
+  background: color-mix(in srgb, var(--action) var(--matrix-tint), transparent);
+}
+
+.evaluation-matrix-cell small {
+  color: var(--muted);
+  font-size: .73rem;
+}
+
+.repair-table {
+  min-width: 610px;
+}
+
+.evaluation-scroll-hint {
+  display: none;
+}
+
+.evaluation-empty {
+  padding-block: 20px 3px;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.evaluation-footnote {
+  margin-top: 32px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-strong);
+}
+
+@media (max-width: 680px) {
+  .evaluation-section {
+    margin-top: 29px;
+  }
+
+  .evaluation-table :is(th, td) {
+    height: 42px;
+  }
+
+  .evaluation-table td {
+    font-size: .82rem;
+  }
+
+  .detection-table {
+    min-width: 330px;
+  }
+
+  .detection-table :is(th, td) {
+    padding-inline: 7px;
+  }
+
+  .evaluation-cwe-name {
+    display: block;
+    margin-left: 0;
+  }
+
+  .evaluation-matrix-cell {
+    display: grid;
+    justify-items: end;
+  }
+}
+
+@media (max-width: 650px) {
+  .evaluation-scroll-hint {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: .8rem;
+  }
+
+  .repair-table th:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--canvas);
+    box-shadow: 2px 0 0 var(--line);
+  }
+}

@@ -146,6 +146,7 @@ export interface EvaluationArchive {
   repairs: Record<Mode | 'fixed_input', {
     planned: number
     started_repair: number
+    generated?: number
     validated: number
     missed: number
     detection_failed: number
