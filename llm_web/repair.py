@@ -11,11 +11,26 @@ from .samples import Sample
 from .scanner import ScanError
 from .verification import STAGES, Validator, verify_in_docker
 
-PROMPT_VERSION = "python-repair-v3"
+PROMPT_VERSION = "python-repair-v4"
 PROTECTION_REQUIREMENTS = {
     "CWE-798": "Read APP_API_TOKEN from the environment without a literal fallback. Leave it unset if absent so the health route remains available.",
     "CWE-89": "The cursor is from SQLite. Use a ? placeholder in the SQL statement, pass (account_name,) separately, and return the cursor from execute.",
-    "CWE-22": "Serve files only from the reports directory. Use Flask send_from_directory or report missing or disallowed files as HTTP 400, 403 or 404.",
+    "CWE-22": (
+        'In review_download, return send_from_directory("reports", request.args.get("name", "")) '
+        "and import send_from_directory from flask. Keep reports relative to the Flask application root "
+        "and pass the name unchanged so Flask handles disallowed or missing paths. "
+        "Keep the function inside the existing TYPE_CHECKING block."
+    ),
+}
+PATH_TRAVERSAL_FEEDBACK = {
+    "behavior": (
+        'The normal report download did not pass. A valid name must return the file under "reports" '
+        "relative to the Flask application root. Use the send_from_directory call in the protection requirement."
+    ),
+    "protection": (
+        'A name without a matching file under "reports" must be rejected even if a file with that name '
+        "exists outside that directory. Let send_from_directory reject the original name and handle missing files."
+    ),
 }
 SYSTEM_PROMPT = (
     "Make a defensive fix for the selected finding in the supplied course sample. "
@@ -159,6 +174,13 @@ def repair_from_report(
         started = perf_counter()
         try:
             reply, attempt["tokens"] = model.request_json(client, config, SYSTEM_PROMPT, context)
+        except model.InvalidModelJSON as error:
+            attempt.update(stage="model", status="failed", error=str(error))
+            context["feedback"] = {
+                "stage": "model",
+                "message": 'Return one valid JSON object with "path" and "source" fields.',
+            }
+            continue
         except ScanError as error:
             attempt.update(stage="model", status="failed", error=str(error))
             break
@@ -182,6 +204,8 @@ def repair_from_report(
         if not verification.retryable:
             break
         feedback = requirement if verification.stage in ("behavior", "protection") else verification.message
+        if finding["cwe_id"] == "CWE-22":
+            feedback = PATH_TRAVERSAL_FEEDBACK.get(verification.stage, feedback)
         context["feedback"] = {"stage": verification.stage, "message": feedback}
 
     return RepairResult({**report, "status": attempt["status"], "stage": attempt["stage"]}, patch)

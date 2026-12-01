@@ -90,6 +90,94 @@ def test_retry_keeps_original_snapshot_and_records_failure(tmp_path):
     assert [attempt["status"] for attempt in result.report["attempts"]] == ["failed", "passed"]
 
 
+@pytest.mark.parametrize(
+    ("stage", "expected_feedback"),
+    [
+        ("behavior", 'A valid name must return the file under "reports"'),
+        ("protection", "exists outside that directory"),
+    ],
+)
+def test_path_traversal_repair_describes_the_failed_check(tmp_path, stage, expected_feedback):
+    sample = next(sample for sample in SAMPLES if sample.cwe_id == "CWE-22")
+    safe_source = (sample.directory.parent / "negative" / "app.py").read_text()
+    contexts = []
+
+    def respond(request):
+        contexts.append(json.loads(json.loads(request.content)["messages"][1]["content"]))
+        return _response(safe_source)
+
+    def validate(snapshot, patch, finding):
+        if len(contexts) == 1:
+            return Verification("failed", stage, "check failed", retryable=True)
+        return Verification("passed", "protection")
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        result = repair(sample.directory, _scan_report(sample, tmp_path), 0, client=client, validate=validate)
+
+    first, second = contexts
+    assert 'send_from_directory("reports", request.args.get("name", ""))' in first["protection_requirement"]
+    assert "feedback" not in first
+    assert second["files"] == first["files"]
+    assert second["feedback"]["stage"] == stage
+    assert expected_feedback in second["feedback"]["message"]
+    assert result.report["status"] == "pending_review"
+
+
+@pytest.mark.parametrize("second_response_valid", [True, False])
+def test_retries_invalid_model_json_once(tmp_path, second_response_valid):
+    sample = next(sample for sample in SAMPLES if sample.directory == POSITIVE)
+    safe_source = (sample.directory.parent / "negative" / "app.py").read_text()
+    contexts = []
+    validated = []
+
+    def respond(request):
+        contexts.append(json.loads(json.loads(request.content)["messages"][1]["content"]))
+        if len(contexts) == 2 and second_response_valid:
+            return _response(safe_source)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "invalid JSON"}}]})
+
+    def validate(snapshot, patch, finding):
+        validated.append(patch)
+        return Verification("passed", "protection")
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        result = repair(sample.directory, _scan_report(sample, tmp_path), 0, client=client, validate=validate)
+
+    assert len(contexts) == 2
+    assert "feedback" not in contexts[0]
+    assert contexts[0]["files"] == contexts[1]["files"]
+    assert contexts[1]["feedback"]["stage"] == "model"
+    first, second = result.report["attempts"]
+    assert (first["stage"], first["status"]) == ("model", "failed")
+    assert first["error"] == "模型返回了无效的 JSON。"
+    if second_response_valid:
+        assert result.report["status"] == "pending_review"
+        assert result.report["candidate_attempt"] == 2
+        assert second["status"] == "passed"
+        assert result.patch and validated == [result.patch]
+    else:
+        assert (result.report["stage"], result.report["status"]) == ("model", "failed")
+        assert (second["stage"], second["status"]) == ("model", "failed")
+        assert result.patch is None
+        assert validated == []
+
+
+@pytest.mark.parametrize("status_code", [401, 403])
+def test_does_not_retry_model_authentication_failure(tmp_path, status_code):
+    sample = next(sample for sample in SAMPLES if sample.directory == POSITIVE)
+
+    def reject_validation(*args):
+        pytest.fail("Authentication failures must not reach validation")
+
+    with httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(status_code))) as client:
+        result = repair(sample.directory, _scan_report(sample, tmp_path), 0, client=client, validate=reject_validation)
+
+    assert result.patch is None
+    assert (result.report["stage"], result.report["status"]) == ("model", "failed")
+    attempt, = result.report["attempts"]
+    assert attempt["error"] == f"模型认证失败，HTTP {status_code}。"
+
+
 def test_rejects_invalid_path_before_docker_and_limits_retries(tmp_path):
     sample = next(sample for sample in SAMPLES if sample.directory == POSITIVE)
 

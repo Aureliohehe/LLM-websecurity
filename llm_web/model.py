@@ -196,6 +196,10 @@ def review(
         raise ScanError("模型返回了无效的 JSON 或告警字段。") from error
 
 
+class InvalidModelJSON(ScanError):
+    """The model response could not be read as a JSON object."""
+
+
 def request_json(
     client: httpx.Client,
     config: ModelConfig,
@@ -247,5 +251,5 @@ def request_json(
         else:
             usage = None
     except (ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
-        raise ScanError("模型返回了无效的 JSON。") from error
+        raise InvalidModelJSON("模型返回了无效的 JSON。") from error
     return content, usage or None
